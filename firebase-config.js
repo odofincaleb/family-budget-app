@@ -38,3 +38,7 @@ window.firebase = {
   where,
   getDocs
 };
+
+// Signal that Firebase is ready
+window.firebaseReady = true;
+console.log('Firebase initialized successfully');
