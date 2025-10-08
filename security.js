@@ -56,6 +56,26 @@ class SecurityManager {
         this.checkSessionIntegrity();
     }
 
+    checkSessionIntegrity() {
+        // Check if session token is valid
+        const sessionToken = localStorage.getItem('familyBudgetSessionToken');
+        if (!sessionToken) {
+            this.handleSecurityBreach('Invalid session token');
+            return;
+        }
+        
+        // Check session expiration
+        const sessionData = JSON.parse(sessionToken);
+        const now = Date.now();
+        if (now > sessionData.expires) {
+            this.handleSecurityBreach('Session expired');
+            return;
+        }
+        
+        // Check for suspicious activity
+        this.checkForSuspiciousActivity();
+    }
+
     getFailedLoginAttempts() {
         const attempts = localStorage.getItem('familyBudgetFailedAttempts');
         if (!attempts) return 0;
