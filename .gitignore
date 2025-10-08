@@ -22,6 +22,19 @@ main.py
 requirements.txt
 budget_data.json
 
+# Mobile app files (not needed for web deployment)
+mobile/
+screens/
+src/
+App.js
+app.json
+package.json
+package-lock.json
+.expo/
+error.png
+Update Document.txt
+family-budget-simple/
+
 # IDE files
 .vscode/
 .idea/
