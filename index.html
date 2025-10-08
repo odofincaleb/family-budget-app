@@ -5,6 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Family Budget Mobile</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Firebase Scripts -->
+    <script type="module" src="firebase-config.js"></script>
+    <script src="firebase-auth.js"></script>
+    <script src="firebase-data.js"></script>
+    
+    <!-- Legacy Authentication Scripts (for fallback) -->
     <script src="auth.js"></script>
     <script src="user.js"></script>
     <script src="security.js"></script>
@@ -1066,7 +1072,7 @@
             }
         }
         
-        // Save data to localStorage
+        // Save data to localStorage and Firebase
         function saveData() {
             const data = {
                 categories: categories,
@@ -1076,7 +1082,14 @@
                 alertsData: alertsData,
                 settingsData: settingsData
             };
+            
+            // Save to localStorage (fallback)
             localStorage.setItem('familyBudgetData', JSON.stringify(data));
+            
+            // Save to Firebase if authenticated
+            if (window.firebaseAuthService && window.firebaseAuthService.isAuthenticated()) {
+                saveUserDataToFirebase();
+            }
         }
         
         // Export functions
@@ -3172,6 +3185,27 @@ Ready to export!`;
         
         // Authentication functions
         function checkAuthentication() {
+            // Check Firebase authentication first
+            if (window.firebaseAuthService && window.firebaseAuthService.isAuthenticated()) {
+                const user = window.firebaseAuthService.getCurrentUser();
+                document.getElementById('userProfile').style.display = 'flex';
+                document.getElementById('authRequired').style.display = 'none';
+                
+                // Update user avatar
+                const avatar = document.getElementById('userAvatar');
+                avatar.textContent = user.email.charAt(0).toUpperCase();
+                
+                // Set current user for data service
+                if (window.firebaseDataService) {
+                    window.firebaseDataService.setUser(user);
+                }
+                
+                // Load user data from Firebase
+                loadUserDataFromFirebase();
+                return;
+            }
+            
+            // Fallback to localStorage authentication
             if (typeof authManager !== 'undefined' && authManager.isAuthenticated) {
                 // User is authenticated
                 document.getElementById('userProfile').style.display = 'flex';
@@ -3192,6 +3226,68 @@ Ready to export!`;
                 // User not authenticated
                 document.getElementById('userProfile').style.display = 'none';
                 document.getElementById('authRequired').style.display = 'block';
+            }
+        }
+        
+        // Load user data from Firebase
+        async function loadUserDataFromFirebase() {
+            if (!window.firebaseDataService) return;
+            
+            try {
+                // Load all user data from Firebase
+                const [budgetResult, goalsResult, billsResult, settingsResult, alertsResult] = await Promise.all([
+                    window.firebaseDataService.loadBudgetData(),
+                    window.firebaseDataService.loadGoalsData(),
+                    window.firebaseDataService.loadBillsData(),
+                    window.firebaseDataService.loadSettingsData(),
+                    window.firebaseDataService.loadAlertsData()
+                ]);
+                
+                // Update local data with Firebase data
+                if (budgetResult.success && budgetResult.data) {
+                    Object.assign(budgetData, budgetResult.data);
+                }
+                if (goalsResult.success && goalsResult.data) {
+                    goalsData = goalsResult.data;
+                }
+                if (billsResult.success && billsResult.data) {
+                    billsData = billsResult.data;
+                }
+                if (settingsResult.success && settingsResult.data) {
+                    settingsData = settingsResult.data;
+                }
+                if (alertsResult.success && alertsResult.data) {
+                    alertsData = alertsResult.data;
+                }
+                
+                // Refresh UI with loaded data
+                updateAllCurrencyDisplays();
+                updateGoalsTable();
+                updateBillsList();
+                updateAlertsList();
+                
+                console.log('User data loaded from Firebase');
+            } catch (error) {
+                console.error('Error loading user data from Firebase:', error);
+            }
+        }
+        
+        // Save user data to Firebase
+        async function saveUserDataToFirebase() {
+            if (!window.firebaseDataService) return;
+            
+            try {
+                await Promise.all([
+                    window.firebaseDataService.saveBudgetData(budgetData),
+                    window.firebaseDataService.saveGoalsData(goalsData),
+                    window.firebaseDataService.saveBillsData(billsData),
+                    window.firebaseDataService.saveSettingsData(settingsData),
+                    window.firebaseDataService.saveAlertsData(alertsData)
+                ]);
+                
+                console.log('User data saved to Firebase');
+            } catch (error) {
+                console.error('Error saving user data to Firebase:', error);
             }
         }
         
