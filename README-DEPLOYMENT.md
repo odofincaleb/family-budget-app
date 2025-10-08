@@ -36,3 +36,4 @@
 
 ## 🆘 Support
 For issues or questions, check the app's built-in help or contact support.
+

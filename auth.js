@@ -373,3 +373,4 @@ const authManager = new AuthManager();
 // Export for use in other files
 window.AuthManager = AuthManager;
 window.authManager = authManager;
+

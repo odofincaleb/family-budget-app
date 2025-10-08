@@ -364,3 +364,4 @@ const securityManager = new SecurityManager();
 // Export for use in other files
 window.SecurityManager = SecurityManager;
 window.securityManager = securityManager;
+

@@ -315,3 +315,4 @@ const userManager = new UserManager();
 // Export for use in other files
 window.UserManager = UserManager;
 window.userManager = userManager;
+
