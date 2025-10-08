@@ -304,10 +304,107 @@
 
     <!-- Firebase Scripts -->
     <script type="module" src="firebase-config.js"></script>
-    <script src="firebase-auth.js"></script>
+    <script>
+        // Wait for Firebase to be available before loading other scripts
+        function waitForFirebase() {
+            if (typeof window.firebase !== 'undefined' && window.firebaseReady) {
+                // Firebase is ready, load other scripts
+                loadFirebaseScripts();
+            } else {
+                // Wait a bit more
+                setTimeout(waitForFirebase, 100);
+            }
+        }
+        
+        function loadFirebaseScripts() {
+            // Load Firebase-dependent scripts
+            const script1 = document.createElement('script');
+            script1.src = 'firebase-auth.js';
+            document.head.appendChild(script1);
+        }
+        
+        // Start waiting for Firebase
+        waitForFirebase();
+    </script>
     
     <!-- Legacy Authentication Scripts (for fallback) -->
     <script src="auth.js"></script>
+    
+    <script>
+        // Firebase Authentication Handlers
+        async function handleRegister(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('registerConfirmPassword').value;
+            
+            if (password !== confirmPassword) {
+                showMessage('Passwords do not match', 'error');
+                return;
+            }
+            
+            if (window.firebaseAuthService) {
+                const result = await window.firebaseAuthService.register(email, password, { displayName: name });
+                if (result.success) {
+                    showMessage('Registration successful! Redirecting...', 'success');
+                    setTimeout(() => {
+                        window.location.href = '/index.html';
+                    }, 2000);
+                } else {
+                    showMessage('Registration failed: ' + result.error, 'error');
+                }
+            } else {
+                showMessage('Firebase authentication not available', 'error');
+            }
+        }
+        
+        async function handleLogin(event) {
+            event.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            if (window.firebaseAuthService) {
+                const result = await window.firebaseAuthService.login(email, password);
+                if (result.success) {
+                    showMessage('Login successful! Redirecting...', 'success');
+                    setTimeout(() => {
+                        window.location.href = '/index.html';
+                    }, 2000);
+                } else {
+                    showMessage('Login failed: ' + result.error, 'error');
+                }
+            } else {
+                showMessage('Firebase authentication not available', 'error');
+            }
+        }
+        
+        function showMessage(message, type) {
+            const messageDiv = document.getElementById('successMessage');
+            messageDiv.textContent = message;
+            messageDiv.className = type === 'success' ? 'success-message success' : 'success-message error';
+            messageDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                messageDiv.style.display = 'none';
+            }, 5000);
+        }
+        
+        // Update form handlers
+        document.addEventListener('DOMContentLoaded', function() {
+            const loginForm = document.querySelector('#loginForm form');
+            const registerForm = document.querySelector('#registerForm form');
+            
+            if (loginForm) {
+                loginForm.onsubmit = handleLogin;
+            }
+            if (registerForm) {
+                registerForm.onsubmit = handleRegister;
+            }
+        });
+    </script>
 </body>
 </html>
 
