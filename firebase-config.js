@@ -1,12 +1,12 @@
 // Firebase Configuration
-// Replace with your actual Firebase config
 const firebaseConfig = {
-  apiKey: "your-api-key-here",
-  authDomain: "your-project-id.firebaseapp.com",
-  projectId: "your-project-id",
-  storageBucket: "your-project-id.appspot.com",
-  messagingSenderId: "your-sender-id",
-  appId: "your-app-id"
+  apiKey: "AIzaSyAuTBtXv5wmGWEwhgg2zGXgZuCktdcH46k",
+  authDomain: "familybudget-569e6.firebaseapp.com",
+  projectId: "familybudget-569e6",
+  storageBucket: "familybudget-569e6.firebasestorage.app",
+  messagingSenderId: "770988052159",
+  appId: "1:770988052159:web:3d7b560f324f78038f800a",
+  measurementId: "G-F2ZD42G94B"
 };
 
 // Initialize Firebase
