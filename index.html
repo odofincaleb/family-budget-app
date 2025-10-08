@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Family Budget Mobile</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="auth.js"></script>
+    <script src="user.js"></script>
+    <script src="security.js"></script>
     <style>
         * {
             margin: 0;
@@ -33,6 +36,92 @@
             padding: 20px;
             background: #1a1a1a;
             border-radius: 12px;
+            position: relative;
+        }
+        
+        .user-profile {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .user-menu {
+            position: absolute;
+            top: 50px;
+            right: 0;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 10px;
+            min-width: 200px;
+            display: none;
+            z-index: 1000;
+        }
+        
+        .user-menu.show {
+            display: block;
+        }
+        
+        .user-menu-item {
+            padding: 8px 12px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+        
+        .user-menu-item:hover {
+            background: #333;
+        }
+        
+        .auth-required {
+            text-align: center;
+            padding: 40px;
+            background: #1a1a1a;
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+        
+        .auth-required h2 {
+            color: #0078D7;
+            margin-bottom: 20px;
+        }
+        
+        .auth-required p {
+            color: #cccccc;
+            margin-bottom: 20px;
+        }
+        
+        .auth-button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .auth-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
         }
         
         .title {
@@ -319,10 +408,25 @@
 </head>
 <body>
     <div class="container">
-        <div class="header">
-            <div class="title">💰 Family Budget</div>
-            <div class="subtitle">Mobile Web App</div>
+    <div class="header">
+        <div class="user-profile" id="userProfile" style="display: none;">
+            <div class="user-avatar" onclick="toggleUserMenu()" id="userAvatar">U</div>
+            <div class="user-menu" id="userMenu">
+                <div class="user-menu-item" onclick="showUserProfile()">👤 Profile</div>
+                <div class="user-menu-item" onclick="showUserSettings()">⚙️ Settings</div>
+                <div class="user-menu-item" onclick="exportUserData()">📤 Export Data</div>
+                <div class="user-menu-item" onclick="logout()">🚪 Logout</div>
+            </div>
         </div>
+        <div class="title">💰 Family Budget</div>
+        <div class="subtitle">Mobile Web App</div>
+    </div>
+    
+    <div class="auth-required" id="authRequired" style="display: none;">
+        <h2>🔐 Authentication Required</h2>
+        <p>Please log in to access your Family Budget app.</p>
+        <a href="auth.html" class="auth-button">Login / Register</a>
+    </div>
         
         <div class="tabs">
             <button class="tab" onclick="showTab('income')">💰 Income</button>
@@ -1293,6 +1397,7 @@ Ready to export!`;
         // Initialize app
         document.addEventListener('DOMContentLoaded', function() {
             loadData();
+            checkAuthentication();
             
             // Add threshold slider functionality
             const thresholdSlider = document.getElementById('budgetThreshold');
@@ -3064,6 +3169,84 @@ Ready to export!`;
                 alert('All data cleared!');
             }
         }
+        
+        // Authentication functions
+        function checkAuthentication() {
+            if (typeof authManager !== 'undefined' && authManager.isAuthenticated) {
+                // User is authenticated
+                document.getElementById('userProfile').style.display = 'flex';
+                document.getElementById('authRequired').style.display = 'none';
+                
+                // Update user avatar
+                const user = authManager.currentUser;
+                if (user) {
+                    const avatar = document.getElementById('userAvatar');
+                    avatar.textContent = user.name.charAt(0).toUpperCase();
+                }
+                
+                // Migrate local data to user account
+                if (typeof userManager !== 'undefined') {
+                    userManager.migrateLocalDataToUser();
+                }
+            } else {
+                // User not authenticated
+                document.getElementById('userProfile').style.display = 'none';
+                document.getElementById('authRequired').style.display = 'block';
+            }
+        }
+        
+        function toggleUserMenu() {
+            const menu = document.getElementById('userMenu');
+            menu.classList.toggle('show');
+        }
+        
+        function showUserProfile() {
+            const user = authManager.currentUser;
+            if (user) {
+                alert(`User Profile:\nName: ${user.name}\nEmail: ${user.email}\nMember since: ${new Date(user.createdAt).toLocaleDateString()}`);
+            }
+            document.getElementById('userMenu').classList.remove('show');
+        }
+        
+        function showUserSettings() {
+            // Show settings tab
+            showTab('settings');
+            document.getElementById('userMenu').classList.remove('show');
+        }
+        
+        function exportUserData() {
+            if (typeof userManager !== 'undefined') {
+                const userData = userManager.exportUserData();
+                if (userData) {
+                    const dataStr = JSON.stringify(userData, null, 2);
+                    const dataBlob = new Blob([dataStr], {type: 'application/json'});
+                    const url = URL.createObjectURL(dataBlob);
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = `family-budget-backup-${new Date().toISOString().split('T')[0]}.json`;
+                    link.click();
+                    URL.revokeObjectURL(url);
+                }
+            }
+            document.getElementById('userMenu').classList.remove('show');
+        }
+        
+        function logout() {
+            if (typeof authManager !== 'undefined') {
+                authManager.logout();
+            }
+            document.getElementById('userMenu').classList.remove('show');
+        }
+        
+        // Close user menu when clicking outside
+        document.addEventListener('click', function(event) {
+            const userProfile = document.getElementById('userProfile');
+            const userMenu = document.getElementById('userMenu');
+            
+            if (userProfile && !userProfile.contains(event.target)) {
+                userMenu.classList.remove('show');
+            }
+        });
     </script>
 </body>
 </html>
