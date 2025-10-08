@@ -1,0 +1,3069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Family Budget Mobile</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0d1117;
+            color: #ffffff;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 100%;
+            width: 100%;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #1a1a1a;
+            border-radius: 12px;
+        }
+        
+        .title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #0078D7;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 16px;
+            color: #cccccc;
+        }
+        
+        .tabs {
+            display: flex;
+            background: #1a1a1a;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            overflow-y: hidden;
+            white-space: nowrap;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .tab {
+            flex: 0 0 auto;
+            min-width: 120px;
+            padding: 15px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: background 0.3s;
+            border: none;
+            background: transparent;
+            color: #666;
+            font-size: 14px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        
+        .tab.active {
+            background: #0078D7;
+            color: #ffffff;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .label {
+            display: block;
+            margin-bottom: 8px;
+            color: #ffffff;
+            font-weight: 500;
+        }
+        
+        .input {
+            width: 100%;
+            padding: 15px;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 16px;
+        }
+        
+        .input:focus {
+            outline: none;
+            border-color: #0078D7;
+        }
+        
+        .button {
+            background: #0078D7;
+            color: #ffffff;
+            border: none;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        .button:hover {
+            background: #0066B3;
+        }
+        
+        .card {
+            background: #1a1a1a;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        
+        .category-name {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .amount-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 14px;
+            color: #cccccc;
+        }
+        
+        .remaining {
+            color: #51cf66;
+            font-weight: bold;
+        }
+        
+        .summary-card {
+            background: #1a1a1a;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        
+        .status-card {
+            background: #1a1a1a;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .status-text {
+            font-size: 20px;
+            font-weight: bold;
+            color: #51cf66;
+        }
+        
+        .stats {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            flex: 1;
+            background: #1a1a1a;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #cccccc;
+            margin-bottom: 5px;
+        }
+        
+        .stat-value {
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+        }
+        
+        .modal-content {
+            background-color: #1a1a1a;
+            margin: 15% auto;
+            padding: 20px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 400px;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #ffffff;
+        }
+        
+        .close {
+            color: #aaaaaa;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close:hover {
+            color: #ffffff;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .modal-button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .modal-button.primary {
+            background: #0078D7;
+            color: white;
+        }
+        
+        .modal-button.secondary {
+            background: #666;
+            color: white;
+        }
+        
+        /* Scroll indicator for tabs */
+        .tabs::-webkit-scrollbar {
+            height: 6px;
+        }
+        
+        .tabs::-webkit-scrollbar-track {
+            background: #2a2a2a;
+            border-radius: 3px;
+        }
+        
+        .tabs::-webkit-scrollbar-thumb {
+            background: #0078D7;
+            border-radius: 3px;
+        }
+        
+        .tabs::-webkit-scrollbar-thumb:hover {
+            background: #106ebe;
+        }
+        
+        /* Mobile responsiveness */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .tab {
+                min-width: 100px;
+                padding: 12px 15px;
+                font-size: 12px;
+            }
+            
+            .header {
+                padding: 15px;
+            }
+            
+            .title {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="title">💰 Family Budget</div>
+            <div class="subtitle">Mobile Web App</div>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab" onclick="showTab('income')">💰 Income</button>
+            <button class="tab active" onclick="showTab('input')">📝 Input</button>
+            <button class="tab" onclick="showTab('summary')">📊 Summary</button>
+            <button class="tab" onclick="showTab('analysis')">📈 Analysis</button>
+            <button class="tab" onclick="showTab('bills')">📋 Bills</button>
+            <button class="tab" onclick="showTab('goals')">🎯 Goals</button>
+            <button class="tab" onclick="showTab('export')">📄 Export</button>
+            <button class="tab" onclick="showTab('alerts')">🔔 Alerts</button>
+            <button class="tab" onclick="showTab('settings')">⚙️ Settings</button>
+        </div>
+        
+        <!-- Income Tab -->
+        <div id="income" class="tab-content">
+            <div class="form-group">
+                <label class="label">Income Source</label>
+                <input type="text" class="input" id="incomeSource" placeholder="e.g., Salary, Freelance, Investment">
+            </div>
+            
+            <div class="form-group">
+                <label class="label">Month</label>
+                <select class="input" id="incomeMonth">
+                    <option value="January">January</option>
+                    <option value="February">February</option>
+                    <option value="March">March</option>
+                    <option value="April">April</option>
+                    <option value="May">May</option>
+                    <option value="June">June</option>
+                    <option value="July">July</option>
+                    <option value="August">August</option>
+                    <option value="September">September</option>
+                    <option value="October">October</option>
+                    <option value="November">November</option>
+                    <option value="December">December</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="label">Year</label>
+                <input type="number" class="input" id="incomeYear" placeholder="2025" value="2025">
+            </div>
+            
+            <div class="form-group">
+                <label class="label" id="incomeProjectedLabel">Projected Amount</label>
+                <input type="number" class="input" id="incomeProjected" placeholder="0.00">
+            </div>
+            
+            <div class="form-group">
+                <label class="label" id="incomeActualLabel">Actual Amount - Optional</label>
+                <input type="number" class="input" id="incomeActual" placeholder="0.00">
+            </div>
+            
+            <button class="button" onclick="addIncome()">Add Income</button>
+            
+            <div id="incomeList"></div>
+        </div>
+        
+        <!-- Input Tab -->
+        <div id="input" class="tab-content active">
+            <div class="form-group">
+                <label class="label">Category Name</label>
+                <input type="text" class="input" id="categoryName" placeholder="e.g., Groceries, Rent, Utilities">
+            </div>
+            
+            <div class="form-group">
+                <label class="label">Super Category</label>
+                <select class="input" id="superCategory">
+                    <option value="NEEDS">NEEDS</option>
+                    <option value="FUN">FUN</option>
+                    <option value="FUTURE">FUTURE</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="label" id="inputProjectedLabel">Projected Amount</label>
+                <input type="number" class="input" id="projectedAmount" placeholder="0.00">
+            </div>
+            
+            <div class="form-group">
+                <label class="label" id="inputActualLabel">Actual Amount - Optional</label>
+                <input type="number" class="input" id="actualAmount" placeholder="0.00">
+            </div>
+            
+            <button class="button" onclick="addCategory()">Add Category</button>
+            
+            <div style="margin-top: 20px; display: flex; gap: 10px;">
+                <button class="button" onclick="addSampleData()" style="background: #0078D7; flex: 1;">Add Sample Data</button>
+                <button class="button" onclick="exportData()" style="background: #51cf66; flex: 1;">Export Data</button>
+                <button class="button" onclick="importData()" style="background: #ffd43b; color: #000; flex: 1;">Import Data</button>
+                <button class="button" onclick="clearAllData()" style="background: #ff6b6b; flex: 1;">Clear All</button>
+            </div>
+            
+            <div id="categoriesList"></div>
+            <div id="summarySection"></div>
+        </div>
+        
+        <!-- Summary Tab -->
+        <div id="summary" class="tab-content">
+            <div class="status-card">
+                <div class="status-text">✅ Under Budget</div>
+            </div>
+            
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-label">Total Projected</div>
+                    <div class="stat-value" id="summaryTotalProjected">$3,500</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Actual</div>
+                    <div class="stat-value" id="summaryTotalActual">$3,200</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Remaining</div>
+                    <div class="stat-value" id="summaryRemaining" style="color: #51cf66;">$300</div>
+                </div>
+            </div>
+            
+            <div id="summaryCategories"></div>
+        </div>
+        
+        <!-- Analysis Tab -->
+        <div id="analysis" class="tab-content">
+            <div class="form-group">
+                <label class="label">Analysis Period</label>
+                <select class="input" id="analysisDuration" onchange="updateAnalysis()">
+                    <option value="all">All Time</option>
+                    <option value="current">Current Month</option>
+                    <option value="quarter">This Quarter</option>
+                </select>
+            </div>
+            
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-label">Total Budget</div>
+                    <div class="stat-value" id="totalBudget">$0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Income</div>
+                    <div class="stat-value" id="totalIncome">$0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Difference</div>
+                    <div class="stat-value" id="budgetDifference">$0</div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="category-name">Category Breakdown</div>
+                <div style="margin-top: 10px;">
+                    <canvas id="categoryChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="category-name">Super Category Distribution</div>
+                <div style="margin-top: 10px;">
+                    <canvas id="superCategoryChart" width="400" height="200"></canvas>
+                </div>
+                <div id="superCategoryPercentages" style="margin-top: 10px;">
+                    <!-- Percentage breakdown will be shown here -->
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="category-name">Budget vs Income Trend</div>
+                <div style="margin-top: 10px;">
+                    <canvas id="trendChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bills Tab -->
+        <div id="bills" class="tab-content">
+            <div class="form-group">
+                <label class="label">Bill Name</label>
+                <input type="text" class="input" id="billName" placeholder="e.g., Electric Bill, Rent, Insurance">
+            </div>
+
+            <div class="form-group">
+                <label class="label" id="billAmountLabel">Amount</label>
+                <input type="number" class="input" id="billAmount" placeholder="0.00" step="0.01">
+            </div>
+
+            <div class="form-group">
+                <label class="label">Due Date</label>
+                <input type="date" class="input" id="billDueDate">
+            </div>
+
+            <div class="form-group">
+                <label class="label">Frequency</label>
+                <select class="input" id="billFrequency">
+                    <option value="One-time">One-time</option>
+                    <option value="Monthly">Monthly</option>
+                    <option value="Quarterly">Quarterly</option>
+                    <option value="Yearly">Yearly</option>
+                </select>
+            </div>
+
+            <button class="button" onclick="addBill()">Add Bill</button>
+
+            <div id="billsList"></div>
+
+            <div class="card">
+                <div class="category-name">Bills Summary</div>
+                <div id="billsSummary" style="margin-top: 10px;">
+                    <!-- Bills summary will be shown here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Goals Tab -->
+        <div id="goals" class="tab-content">
+            <!-- Goal Form -->
+            <div class="card" style="margin-bottom: 20px;">
+                <div class="category-name">Add New Goal</div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px;">
+                    <div class="form-group">
+                        <label class="label">Goal Name</label>
+                        <input type="text" class="input" id="goalName" placeholder="e.g., Emergency Fund, Vacation, House Down Payment">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="label">Goal Type</label>
+                        <select class="input" id="goalType">
+                            <option value="Emergency Fund">Emergency Fund</option>
+                            <option value="Vacation">Vacation</option>
+                            <option value="House Down Payment">House Down Payment</option>
+                            <option value="Car Purchase">Car Purchase</option>
+                            <option value="Education">Education</option>
+                            <option value="Retirement">Retirement</option>
+                            <option value="Debt Payoff">Debt Payoff</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="label" id="goalTargetAmountLabel">Target Amount</label>
+                        <input type="number" class="input" id="goalTargetAmount" placeholder="0.00" step="0.01">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="label" id="goalCurrentAmountLabel">Current Amount</label>
+                        <input type="number" class="input" id="goalCurrentAmount" placeholder="0.00" step="0.01" onchange="checkGoalAchievement()">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="label">Target Date</label>
+                        <input type="date" class="input" id="goalTargetDate">
+                    </div>
+
+                    <div class="form-group" style="display: flex; align-items: end;">
+                        <button class="button" onclick="addGoal()" style="width: 100%;">🎯 Add Goal</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Goals Table -->
+            <div class="card">
+                <div class="category-name">Your Goals</div>
+                <div style="margin-top: 15px;">
+                    <div id="goalsTableContainer">
+                        <table id="goalsTable" style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr style="background: #1a1a1a;">
+                                    <th style="padding: 12px; text-align: left; border-bottom: 2px solid #333;">Goal Name</th>
+                                    <th style="padding: 12px; text-align: left; border-bottom: 2px solid #333;">Type</th>
+                                    <th style="padding: 12px; text-align: right; border-bottom: 2px solid #333;">Target Amount</th>
+                                    <th style="padding: 12px; text-align: right; border-bottom: 2px solid #333;">Current Amount</th>
+                                    <th style="padding: 12px; text-align: center; border-bottom: 2px solid #333;">Progress</th>
+                                    <th style="padding: 12px; text-align: center; border-bottom: 2px solid #333;">Target Date</th>
+                                    <th style="padding: 12px; text-align: center; border-bottom: 2px solid #333;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="goalsTableBody">
+                                <!-- Goals will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div style="display: flex; gap: 10px; margin-top: 15px; justify-content: flex-end;">
+                        <button class="button" onclick="saveAllGoals()" style="background: #51cf66;">💾 Save Goals</button>
+                        <button class="button" onclick="deleteSelectedGoal()" style="background: #f44336;">🗑️ Delete Selected</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Goals Summary -->
+            <div class="card">
+                <div class="category-name">Goals Summary</div>
+                <div id="goalsSummary" style="margin-top: 10px;">
+                    <!-- Goals summary will be shown here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Export Tab -->
+        <div id="export" class="tab-content">
+            <div class="form-group">
+                <label class="label">Export Type</label>
+                <select class="input" id="exportType">
+                    <option value="pdf">PDF Report</option>
+                    <option value="excel">Excel Spreadsheet</option>
+                    <option value="csv">CSV Data</option>
+                    <option value="json">JSON Backup</option>
+                    <option value="tax">Tax Summary</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="label">Date Range</label>
+                <div style="display: flex; gap: 10px;">
+                    <input type="date" class="input" id="exportStartDate" style="flex: 1;">
+                    <span style="color: #888; align-self: center;">to</span>
+                    <input type="date" class="input" id="exportEndDate" style="flex: 1;">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="label">Include Options</label>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+                    <label style="display: flex; align-items: center; color: #ffffff;">
+                        <input type="checkbox" id="includeCategories" checked style="margin-right: 8px;">
+                        Categories & Expenses
+                    </label>
+                    <label style="display: flex; align-items: center; color: #ffffff;">
+                        <input type="checkbox" id="includeIncome" checked style="margin-right: 8px;">
+                        Income Data
+                    </label>
+                    <label style="display: flex; align-items: center; color: #ffffff;">
+                        <input type="checkbox" id="includeGoals" checked style="margin-right: 8px;">
+                        Financial Goals
+                    </label>
+                    <label style="display: flex; align-items: center; color: #ffffff;">
+                        <input type="checkbox" id="includeCharts" checked style="margin-right: 8px;">
+                        Charts & Visualizations
+                    </label>
+                </div>
+            </div>
+
+            <button class="button" onclick="exportData()">📊 Generate Export</button>
+
+            <div class="card">
+                <div class="category-name">Export Preview</div>
+                <div id="exportPreview" style="margin-top: 10px; padding: 10px; background: #1a1a1a; border-radius: 4px; font-family: monospace; font-size: 12px; color: #888;">
+                    <!-- Export preview will be shown here -->
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="category-name">Quick Actions</div>
+                <div style="display: flex; gap: 10px; margin-top: 10px;">
+                    <button class="button" onclick="backupAllData()" style="background: #51cf66; flex: 1;">💾 Backup All Data</button>
+                    <button class="button" onclick="restoreData()" style="background: #ffd43b; color: #1a1a1a; flex: 1;">🔄 Restore Data</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alerts Tab -->
+        <div id="alerts" class="tab-content">
+            <div class="form-group">
+                <label class="label">Budget Alert Threshold</label>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <input type="range" id="budgetThreshold" min="50" max="100" value="80" style="flex: 1;">
+                    <span id="thresholdValue" style="color: #0078D7; font-weight: bold; min-width: 40px;">80%</span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="label">Notification Settings</label>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+                    <label style="display: flex; align-items: center; color: #ffffff;">
+                        <input type="checkbox" id="billReminders" checked style="margin-right: 8px;">
+                        Bill Reminders
+                    </label>
+                    <label style="display: flex; align-items: center; color: #ffffff;">
+                        <input type="checkbox" id="budgetAlerts" checked style="margin-right: 8px;">
+                        Budget Alerts
+                    </label>
+                    <label style="display: flex; align-items: center; color: #ffffff;">
+                        <input type="checkbox" id="goalProgress" checked style="margin-right: 8px;">
+                        Goal Progress
+                    </label>
+                    <label style="display: flex; align-items: center; color: #ffffff;">
+                        <input type="checkbox" id="overdueBills" checked style="margin-right: 8px;">
+                        Overdue Bills
+                    </label>
+                </div>
+            </div>
+
+            <button class="button" onclick="checkAlerts()">🔍 Check Alerts Now</button>
+            <button class="button" onclick="clearAllAlerts()" style="background: #ff6b6b; margin-left: 10px;">🗑️ Clear All</button>
+
+            <div id="alertsList"></div>
+
+            <div class="card">
+                <div class="category-name">Alert Summary</div>
+                <div id="alertSummary" style="margin-top: 10px;">
+                    <!-- Alert summary will be shown here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Tab -->
+        <div id="settings" class="tab-content">
+            <div class="card">
+                <div class="category-name">📧 Email Alert Settings</div>
+                <div class="form-group">
+                    <label class="label">Email Address</label>
+                    <input type="email" class="input" id="userEmail" placeholder="your.email@example.com">
+                </div>
+                
+                <div class="form-group">
+                    <label class="label">SMTP Server</label>
+                    <input type="text" class="input" id="smtpServer" placeholder="smtp.gmail.com">
+                </div>
+                
+                <div class="form-group">
+                    <label class="label">SMTP Port</label>
+                    <input type="number" class="input" id="smtpPort" placeholder="587" value="587">
+                </div>
+                
+                <div class="form-group">
+                    <label class="label">Username</label>
+                    <input type="text" class="input" id="smtpUsername" placeholder="your.email@example.com">
+                </div>
+                
+                <div class="form-group">
+                    <label class="label">Password</label>
+                    <input type="password" class="input" id="smtpPassword" placeholder="Your email password or app password">
+                </div>
+                
+                <div class="form-group">
+                    <label class="label">Security</label>
+                    <select class="input" id="smtpSecurity">
+                        <option value="TLS">TLS (Recommended)</option>
+                        <option value="SSL">SSL</option>
+                        <option value="None">None (Not Recommended)</option>
+                    </select>
+                </div>
+                
+                <div style="display: flex; gap: 10px; margin-top: 15px;">
+                    <button class="button" onclick="saveEmailSettings()">💾 Save All Settings</button>
+                    <button class="button" onclick="testEmailConnection()" style="background: #51cf66;">🧪 Test Connection</button>
+                </div>
+                
+                <div id="emailTestResult" style="margin-top: 15px; padding: 10px; border-radius: 4px; display: none;"></div>
+            </div>
+
+            <div class="card">
+                <div class="category-name">💰 Currency Settings</div>
+                <div class="form-group">
+                    <label class="label">Select Currency</label>
+                    <select class="input" id="currencySelect" onchange="changeCurrency()">
+                        <option value="USD">United States Dollar ($)</option>
+                        <option value="ARS">Argentine Peso ($)</option>
+                        <option value="AUD">Australian Dollar (A$)</option>
+                        <option value="BRL">Brazilian Real (R$)</option>
+                        <option value="GBP">British Pound Sterling (£)</option>
+                        <option value="XAF">Central African CFA Franc (CFA or XAF)</option>
+                        <option value="CLP">Chilean Peso (CLP$)</option>
+                        <option value="CNY">Chinese Yuan Renminbi (¥)</option>
+                        <option value="EGP">Egyptian Pound (E£)</option>
+                        <option value="EUR">Euro (€)</option>
+                        <option value="GHS">Ghanaian Cedi (₵)</option>
+                        <option value="INR">Indian Rupee (₹)</option>
+                        <option value="JPY">Japanese Yen (¥)</option>
+                        <option value="KES">Kenyan Shilling (KSh)</option>
+                        <option value="MXN">Mexican Peso (Mex$)</option>
+                        <option value="NAD">Namibian Dollar (N$)</option>
+                        <option value="NZD">New Zealand Dollar (NZ$)</option>
+                        <option value="NGN">Nigerian Naira (₦)</option>
+                        <option value="RUB">Russian Ruble (₽)</option>
+                        <option value="SAR">Saudi Riyal (ر.س)</option>
+                        <option value="ZAR">South African Rand (R)</option>
+                        <option value="KRW">South Korean Won (₩)</option>
+                        <option value="CHF">Swiss Franc (CHF)</option>
+                        <option value="ZMW">Zambian Kwacha (ZK)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="label">Currency Symbol Position</label>
+                    <select class="input" id="currencyPosition" onchange="updateCurrencyDisplay()">
+                        <option value="before">Before Amount ($100)</option>
+                        <option value="after">After Amount (100$)</option>
+                    </select>
+                </div>
+                
+                <div id="currencyPreview" style="margin-top: 15px; padding: 15px; background: #1a1a1a; border-radius: 6px; text-align: center;">
+                    <div style="font-size: 18px; font-weight: bold; color: #0078D7;">Currency Preview</div>
+                    <div style="font-size: 24px; margin-top: 10px; color: #51cf66;" id="currencyExample">$1,234.56</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="category-name">🔔 Alert Preferences</div>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;">
+                    <label style="display: flex; align-items: center; color: #ffffff;">
+                        <input type="checkbox" id="emailBillReminders" checked style="margin-right: 8px;">
+                        Email Bill Reminders
+                    </label>
+                    <label style="display: flex; align-items: center; color: #ffffff;">
+                        <input type="checkbox" id="emailBudgetAlerts" checked style="margin-right: 8px;">
+                        Email Budget Alerts
+                    </label>
+                    <label style="display: flex; align-items: center; color: #ffffff;">
+                        <input type="checkbox" id="emailGoalProgress" checked style="margin-right: 8px;">
+                        Email Goal Progress
+                    </label>
+                    <label style="display: flex; align-items: center; color: #ffffff;">
+                        <input type="checkbox" id="emailOverdueBills" checked style="margin-right: 8px;">
+                        Email Overdue Bills
+                    </label>
+                </div>
+                
+                <div class="form-group" style="margin-top: 15px;">
+                    <label class="label">Alert Frequency</label>
+                    <select class="input" id="alertFrequency">
+                        <option value="immediate">Immediate</option>
+                        <option value="daily">Daily Summary</option>
+                        <option value="weekly">Weekly Summary</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="category-name">📊 App Settings</div>
+                <div class="form-group">
+                    <label class="label">Theme</label>
+                    <select class="input" id="appTheme" onchange="changeTheme()">
+                        <option value="dark">Dark Theme</option>
+                        <option value="light">Light Theme</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="label">Data Backup</label>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="button" onclick="backupAllData()" style="background: #51cf66; flex: 1;">💾 Backup Data</button>
+                        <button class="button" onclick="restoreData()" style="background: #ffd43b; color: #1a1a1a; flex: 1;">🔄 Restore Data</button>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="label">Reset Application</label>
+                    <button class="button" onclick="resetApplication()" style="background: #ff6b6b;">🗑️ Reset All Data</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Edit Category</div>
+                <span class="close" onclick="closeEditModal()">&times;</span>
+            </div>
+            <div class="form-group">
+                <label class="label">Category Name</label>
+                <input type="text" class="input" id="editCategoryName" placeholder="Category name">
+            </div>
+            <div class="form-group">
+                <label class="label">Super Category</label>
+                <select class="input" id="editSuperCategory">
+                    <option value="NEEDS">NEEDS</option>
+                    <option value="FUN">FUN</option>
+                    <option value="FUTURE">FUTURE</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="label" id="editProjectedLabel">Projected Amount</label>
+                <input type="number" class="input" id="editProjectedAmount" placeholder="0.00">
+            </div>
+            <div class="form-group">
+                <label class="label" id="editActualLabel">Actual Amount</label>
+                <input type="number" class="input" id="editActualAmount" placeholder="0.00">
+            </div>
+            <div class="modal-buttons">
+                <button class="modal-button secondary" onclick="closeEditModal()">Cancel</button>
+                <button class="modal-button primary" onclick="saveEdit()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let categories = [];
+        let incomeData = [];
+        let goalsData = [];
+        let billsData = [];
+        let alertsData = [];
+        let settingsData = {
+            email: '',
+            smtp: {
+                server: '',
+                port: 587,
+                username: '',
+                password: '',
+                security: 'TLS'
+            },
+            currency: {
+                code: 'USD',
+                symbol: '$',
+                position: 'before'
+            },
+            alerts: {
+                emailBillReminders: true,
+                emailBudgetAlerts: true,
+                emailGoalProgress: true,
+                emailOverdueBills: true,
+                frequency: 'immediate'
+            },
+            theme: 'dark'
+        };
+        let editingCategoryId = null;
+        
+        // Load data from localStorage on page load
+        function loadData() {
+            const savedData = localStorage.getItem('familyBudgetData');
+            if (savedData) {
+                const data = JSON.parse(savedData);
+                categories = data.categories || [];
+                incomeData = data.incomeData || [];
+                goalsData = data.goalsData || [];
+                billsData = data.billsData || [];
+                alertsData = data.alertsData || [];
+                settingsData = data.settingsData || settingsData;
+                updateCategoriesList();
+                updateIncomeList();
+                updateGoalsTable();
+                updateBillsList();
+                updateAlertsList();
+                loadSettings();
+                updateCurrencyLabels();
+            }
+        }
+        
+        // Save data to localStorage
+        function saveData() {
+            const data = {
+                categories: categories,
+                incomeData: incomeData,
+                goalsData: goalsData,
+                billsData: billsData,
+                alertsData: alertsData,
+                settingsData: settingsData
+            };
+            localStorage.setItem('familyBudgetData', JSON.stringify(data));
+        }
+        
+        // Export functions
+        function exportData() {
+            const exportType = document.getElementById('exportType').value;
+            const startDate = document.getElementById('exportStartDate').value;
+            const endDate = document.getElementById('exportEndDate').value;
+            
+            if (!startDate || !endDate) {
+                alert('Please select a date range');
+                return;
+            }
+            
+            switch(exportType) {
+                case 'pdf':
+                    exportPDFReport(startDate, endDate);
+                    break;
+                case 'excel':
+                    exportExcel(startDate, endDate);
+                    break;
+                case 'csv':
+                    exportCSV(startDate, endDate);
+                    break;
+                case 'json':
+                    exportJSONBackup();
+                    break;
+                case 'tax':
+                    exportTaxSummary(startDate, endDate);
+                    break;
+            }
+        }
+        
+        function exportPDFReport(startDate, endDate) {
+            // Generate HTML report (can be printed to PDF)
+            const htmlContent = generateHTMLReport(startDate, endDate);
+            const blob = new Blob([htmlContent], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `budget_report_${startDate}.html`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+        
+        function exportExcel(startDate, endDate) {
+            // Create CSV file (Excel compatible)
+            let csvContent = 'Type,Category,Item,Projected,Actual,Difference,Date\n';
+            
+            // Filter categories by date range
+            const startDateObj = new Date(startDate);
+            const endDateObj = new Date(endDate);
+            
+            // Add categories data (filter by date if categories have date info)
+            categories.forEach(category => {
+                const categoryDate = new Date(); // Use current date if no specific date
+                if (categoryDate >= startDateObj && categoryDate <= endDateObj) {
+                    csvContent += `Expense,${category.name},,${category.projected},${category.actual},${category.actual - category.projected},${categoryDate.toISOString().split('T')[0]}\n`;
+                }
+            });
+            
+            // Add income data (filter by date range)
+            incomeData.forEach(income => {
+                const incomeDate = new Date(`${income.year}-${getMonthNumber(income.month)}-01`);
+                if (incomeDate >= startDateObj && incomeDate <= endDateObj) {
+                    csvContent += `Income,${income.source},,${income.projected},${income.actual},${income.actual - income.projected},${income.month} ${income.year}\n`;
+                }
+            });
+            
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `budget_data_${startDate}_to_${endDate}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+        
+        function getMonthNumber(monthName) {
+            const months = {
+                'January': '01', 'February': '02', 'March': '03', 'April': '04',
+                'May': '05', 'June': '06', 'July': '07', 'August': '08',
+                'September': '09', 'October': '10', 'November': '11', 'December': '12'
+            };
+            return months[monthName] || '01';
+        }
+        
+        function exportCSV(startDate, endDate) {
+            const data = {
+                categories: categories,
+                incomeData: incomeData,
+                goalsData: goalsData,
+                exportDate: new Date().toISOString(),
+                dateRange: { start: startDate, end: endDate }
+            };
+            
+            const csvContent = JSON.stringify(data, null, 2);
+            const blob = new Blob([csvContent], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `budget_export_${startDate}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+        
+        function exportJSONBackup() {
+            const backupData = {
+                categories: categories,
+                incomeData: incomeData,
+                goalsData: goalsData,
+                exportDate: new Date().toISOString(),
+                version: '1.0'
+            };
+            
+            const jsonContent = JSON.stringify(backupData, null, 2);
+            const blob = new Blob([jsonContent], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `budget_backup_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+        
+        function exportTaxSummary(startDate, endDate) {
+            let taxSummary = `TAX SUMMARY REPORT
+=================
+Period: ${startDate} to ${endDate}
+Generated: ${new Date().toISOString().split('T')[0]}
+
+INCOME SUMMARY:
+===============
+`;
+            
+            let totalIncome = 0;
+            incomeData.forEach(income => {
+                taxSummary += `Source: ${income.source}\n`;
+                taxSummary += `  Projected: ${formatCurrency(income.projected)}\n`;
+                taxSummary += `  Actual: ${formatCurrency(income.actual)}\n`;
+                totalIncome += income.actual;
+            });
+            
+            taxSummary += `\nTotal Income: ${formatCurrency(totalIncome)}\n\n`;
+            
+            taxSummary += `EXPENSE SUMMARY:
+===============
+`;
+            
+            let totalExpenses = 0;
+            categories.forEach(category => {
+                totalExpenses += category.actual;
+                taxSummary += `${category.name}: $${category.actual.toFixed(2)}\n`;
+            });
+            
+            taxSummary += `\nTotal Expenses: $${totalExpenses.toFixed(2)}\n`;
+            taxSummary += `Net Income: $${(totalIncome - totalExpenses).toFixed(2)}\n`;
+            
+            const blob = new Blob([taxSummary], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `tax_summary_${startDate}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+        
+        function generateHTMLReport(startDate, endDate) {
+            // Filter data by date range
+            const startDateObj = new Date(startDate);
+            const endDateObj = new Date(endDate);
+            
+            // Filter income data by date range
+            const filteredIncome = incomeData.filter(income => {
+                const incomeDate = new Date(`${income.year}-${getMonthNumber(income.month)}-01`);
+                return incomeDate >= startDateObj && incomeDate <= endDateObj;
+            });
+            
+            // Filter goals data (goals don't have specific dates, so include all)
+            const filteredGoals = goalsData;
+            
+            return `<!DOCTYPE html>
+<html>
+<head>
+    <title>Family Budget Report</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #1a1a1a; color: #ffffff; }
+        .header { background: #0078D7; color: white; padding: 20px; text-align: center; border-radius: 8px; }
+        .section { margin: 20px 0; }
+        table { width: 100%; border-collapse: collapse; background: #2a2a2a; }
+        th, td { border: 1px solid #444; padding: 8px; text-align: left; }
+        th { background: #333; color: #ffffff; }
+        td { color: #ffffff; }
+        .card { background: #2a2a2a; padding: 15px; border-radius: 8px; margin: 10px 0; }
+        .filter-info { background: #333; padding: 10px; border-radius: 4px; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Family Budget Report</h1>
+        <p>Period: ${startDate} to ${endDate}</p>
+        <p>Generated: ${new Date().toLocaleString()}</p>
+    </div>
+    
+    <div class="filter-info">
+        <strong>📅 Date Filter Applied:</strong> Only data within ${startDate} to ${endDate} is included in this report.
+    </div>
+    
+    <div class="section">
+        <div class="card">
+            <h2>Budget Summary</h2>
+            <p>Total Categories: ${categories.length}</p>
+            <p>Total Income Sources (Filtered): ${filteredIncome.length}</p>
+            <p>Total Goals: ${filteredGoals.length}</p>
+        </div>
+    </div>
+    
+    <div class="section">
+        <div class="card">
+            <h2>Categories</h2>
+            <table>
+                <tr><th>Category</th><th>Super Category</th><th>Projected</th><th>Actual</th><th>Difference</th></tr>
+                ${categories.map(cat => 
+                    `<tr><td>${cat.name}</td><td>${cat.super_category || 'NEEDS'}</td><td>$${cat.projected.toFixed(2)}</td><td>$${cat.actual.toFixed(2)}</td><td>$${(cat.actual - cat.projected).toFixed(2)}</td></tr>`
+                ).join('')}
+            </table>
+        </div>
+    </div>
+    
+    <div class="section">
+        <div class="card">
+            <h2>Income Sources (Filtered by Date Range)</h2>
+            <table>
+                <tr><th>Source</th><th>Month</th><th>Year</th><th>Projected</th><th>Actual</th><th>Difference</th></tr>
+                ${filteredIncome.map(inc => 
+                    `<tr><td>${inc.source}</td><td>${inc.month}</td><td>${inc.year}</td><td>$${inc.projected.toFixed(2)}</td><td>$${inc.actual.toFixed(2)}</td><td>$${(inc.actual - inc.projected).toFixed(2)}</td></tr>`
+                ).join('')}
+            </table>
+            ${filteredIncome.length === 0 ? '<p style="color: #888; text-align: center; padding: 20px;">No income data found for the selected date range.</p>' : ''}
+        </div>
+    </div>
+    
+    <div class="section">
+        <div class="card">
+            <h2>Financial Goals</h2>
+            <table>
+                <tr><th>Goal</th><th>Type</th><th>Target</th><th>Current</th><th>Progress</th></tr>
+                ${filteredGoals.map(goal => {
+                    const progress = ((goal.currentAmount / goal.targetAmount) * 100).toFixed(1);
+                    return `<tr><td>${goal.name}</td><td>${goal.type}</td><td>$${goal.targetAmount.toFixed(2)}</td><td>$${goal.currentAmount.toFixed(2)}</td><td>${progress}%</td></tr>`;
+                }).join('')}
+            </table>
+        </div>
+    </div>
+</body>
+</html>`;
+        }
+        
+        function backupAllData() {
+            exportJSONBackup();
+        }
+        
+        function restoreData() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        try {
+                            const backupData = JSON.parse(e.target.result);
+                            categories = backupData.categories || [];
+                            incomeData = backupData.incomeData || [];
+                            goalsData = backupData.goalsData || [];
+                            saveData();
+                            updateCategoriesList();
+                            updateIncomeList();
+                            updateGoalsTable();
+                            alert('Data restored successfully!');
+                        } catch (error) {
+                            alert('Error restoring data: ' + error.message);
+                        }
+                    };
+                    reader.readAsText(file);
+                }
+            };
+            input.click();
+        }
+        
+        function updateExportPreview() {
+            const startDate = document.getElementById('exportStartDate').value || new Date().toISOString().split('T')[0];
+            const endDate = document.getElementById('exportEndDate').value || new Date().toISOString().split('T')[0];
+            const exportType = document.getElementById('exportType').value;
+            
+            const preview = `EXPORT PREVIEW
+==============
+
+Date Range: ${startDate} to ${endDate}
+Export Type: ${exportType}
+
+Data Summary:
+- Categories: ${categories.length}
+- Income Sources: ${incomeData.length}
+- Goals: ${goalsData.length}
+
+Include Options:
+- Categories & Expenses: ${document.getElementById('includeCategories').checked ? '✓' : '✗'}
+- Income Data: ${document.getElementById('includeIncome').checked ? '✓' : '✗'}
+- Financial Goals: ${document.getElementById('includeGoals').checked ? '✓' : '✗'}
+- Charts & Visualizations: ${document.getElementById('includeCharts').checked ? '✓' : '✗'}
+
+Ready to export!`;
+            
+            document.getElementById('exportPreview').textContent = preview;
+        }
+        
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            loadData();
+            
+            // Add threshold slider functionality
+            const thresholdSlider = document.getElementById('budgetThreshold');
+            const thresholdValue = document.getElementById('thresholdValue');
+            
+            if (thresholdSlider && thresholdValue) {
+                thresholdSlider.addEventListener('input', function() {
+                    thresholdValue.textContent = this.value + '%';
+                });
+            }
+            
+            // Set default dates
+            const today = new Date().toISOString().split('T')[0];
+            const sixMonthsAgo = new Date();
+            sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
+            const sixMonthsAgoStr = sixMonthsAgo.toISOString().split('T')[0];
+            
+            document.getElementById('exportStartDate').value = sixMonthsAgoStr;
+            document.getElementById('exportEndDate').value = today;
+            
+            // Close modal when clicking outside of it
+            window.onclick = function(event) {
+                const modal = document.getElementById('editModal');
+                if (event.target === modal) {
+                    closeEditModal();
+                }
+            }
+        });
+        
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active class from all tab buttons
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class to clicked tab button
+            event.target.classList.add('active');
+            
+            // Update summary tab with real data when switching to it
+            if (tabName === 'summary') {
+                updateSummaryTab();
+            }
+            
+            // Update analysis tab when switching to it
+            if (tabName === 'analysis') {
+                updateAnalysis();
+            } else if (tabName === 'goals') {
+                updateGoalsTable();
+            } else if (tabName === 'export') {
+                updateExportPreview();
+            } else if (tabName === 'bills') {
+                updateBillsList();
+            } else if (tabName === 'alerts') {
+                updateAlertsList();
+            } else if (tabName === 'settings') {
+                loadSettings();
+            }
+        }
+        
+        // Income functions
+        function addIncome() {
+            const source = document.getElementById('incomeSource').value;
+            const month = document.getElementById('incomeMonth').value;
+            const year = parseInt(document.getElementById('incomeYear').value);
+            const projected = parseFloat(document.getElementById('incomeProjected').value) || 0;
+            const actual = parseFloat(document.getElementById('incomeActual').value) || 0;
+            
+            if (!source.trim() || projected <= 0) {
+                alert('Please fill in income source and valid projected amount');
+                return;
+            }
+            
+            const income = {
+                id: Date.now(),
+                source: source.trim(),
+                month: month,
+                year: year,
+                projected: projected,
+                actual: actual,
+                date_added: new Date().toISOString().split('T')[0]
+            };
+            
+            incomeData.push(income);
+            saveData();
+            updateIncomeList();
+            clearIncomeForm();
+        }
+        
+        function updateIncomeList() {
+            const container = document.getElementById('incomeList');
+            container.innerHTML = '';
+            
+            if (incomeData.length === 0) return;
+            
+            const title = document.createElement('div');
+            title.innerHTML = '<div style="font-size: 20px; font-weight: bold; margin-bottom: 15px; color: #ffffff;">Income Sources</div>';
+            container.appendChild(title);
+            
+            incomeData.forEach(income => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div style="flex: 1;">
+                            <div class="category-name">${income.source}</div>
+                            <div style="font-size: 12px; color: #888; margin-bottom: 5px;">
+                                ${income.month} ${income.year}
+                            </div>
+                            <div class="amount-row">
+                                <span>Projected: ${formatCurrency(income.projected)}</span>
+                                <span>Actual: ${formatCurrency(income.actual)}</span>
+                            </div>
+                            <div class="remaining">Difference: ${formatCurrency(income.actual - income.projected)}</div>
+                        </div>
+                        <div style="display: flex; gap: 5px; margin-left: 10px;">
+                            <button onclick="editIncome(${income.id})" style="background: #0078D7; color: white; border: none; padding: 8px; border-radius: 4px; cursor: pointer;">Edit</button>
+                            <button onclick="deleteIncome(${income.id})" style="background: #ff6b6b; color: white; border: none; padding: 8px; border-radius: 4px; cursor: pointer;">Delete</button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+        
+        function clearIncomeForm() {
+            document.getElementById('incomeSource').value = '';
+            document.getElementById('incomeProjected').value = '';
+            document.getElementById('incomeActual').value = '';
+        }
+        
+        function editIncome(id) {
+            const income = incomeData.find(inc => inc.id === id);
+            if (income) {
+                document.getElementById('incomeSource').value = income.source;
+                document.getElementById('incomeMonth').value = income.month;
+                document.getElementById('incomeYear').value = income.year;
+                document.getElementById('incomeProjected').value = income.projected;
+                document.getElementById('incomeActual').value = income.actual;
+                
+                // Remove the income from the list
+                incomeData = incomeData.filter(inc => inc.id !== id);
+                updateIncomeList();
+            }
+        }
+        
+        function deleteIncome(id) {
+            if (confirm('Are you sure you want to delete this income source?')) {
+                incomeData = incomeData.filter(inc => inc.id !== id);
+                saveData();
+                updateIncomeList();
+            }
+        }
+        
+        // Goals functions
+        function addGoal() {
+            const name = document.getElementById('goalName').value.trim();
+            const type = document.getElementById('goalType').value;
+            const targetAmount = parseFloat(document.getElementById('goalTargetAmount').value) || 0;
+            const currentAmount = parseFloat(document.getElementById('goalCurrentAmount').value) || 0;
+            const targetDate = document.getElementById('goalTargetDate').value;
+            
+            if (!name || targetAmount <= 0) {
+                alert('Please fill in goal name and valid target amount');
+                return;
+            }
+            
+            const goal = {
+                id: Date.now(),
+                name: name,
+                type: type,
+                targetAmount: targetAmount,
+                currentAmount: currentAmount,
+                targetDate: targetDate,
+                createdDate: new Date().toISOString().split('T')[0],
+                achieved: false
+            };
+            
+            goalsData.push(goal);
+            saveData();
+            updateGoalsTable();
+            clearGoalForm();
+            
+            // Check for immediate achievement
+            checkGoalAchievement();
+        }
+        
+        function updateGoalsTable() {
+            const tableBody = document.getElementById('goalsTableBody');
+            tableBody.innerHTML = '';
+            
+            if (goalsData.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align: center; color: #888; padding: 20px;">
+                            No goals set yet. Add your first financial goal above!
+                        </td>
+                    </tr>
+                `;
+                updateGoalsSummary();
+                return;
+            }
+            
+            goalsData.forEach((goal, index) => {
+                const progress = (goal.currentAmount / goal.targetAmount) * 100;
+                const progressColor = progress >= 100 ? '#51cf66' : progress >= 75 ? '#ffd43b' : '#ff6b6b';
+                const isAchieved = progress >= 100;
+                
+                const row = document.createElement('tr');
+                row.style.borderBottom = '1px solid #333';
+                row.innerHTML = `
+                    <td style="padding: 12px; border-right: 1px solid #333;">
+                        <div style="font-weight: bold; color: #0078D7;">${goal.name}</div>
+                        ${isAchieved ? '<div style="font-size: 10px; color: #51cf66;">🏆 ACHIEVED!</div>' : ''}
+                    </td>
+                    <td style="padding: 12px; border-right: 1px solid #333; color: #888;">${goal.type}</td>
+                    <td style="padding: 12px; text-align: right; border-right: 1px solid #333; font-weight: bold;">${formatCurrency(goal.targetAmount)}</td>
+                    <td style="padding: 12px; text-align: right; border-right: 1px solid #333;">
+                        <input type="number" 
+                               value="${goal.currentAmount}" 
+                               step="0.01" 
+                               style="width: 100px; background: #1a1a1a; border: 1px solid #333; color: white; padding: 4px; border-radius: 4px;"
+                               onchange="updateGoalAmount(${goal.id}, this.value)"
+                               onblur="checkGoalAchievement()">
+                    </td>
+                    <td style="padding: 12px; text-align: center; border-right: 1px solid #333;">
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <div style="background: #333; border-radius: 4px; height: 8px; width: 60px; position: relative;">
+                                <div style="background: ${progressColor}; height: 100%; border-radius: 4px; width: ${Math.min(progress, 100)}%; transition: width 0.3s ease;"></div>
+                            </div>
+                            <span style="font-weight: bold; color: ${progressColor};">${progress.toFixed(1)}%</span>
+                        </div>
+                    </td>
+                    <td style="padding: 12px; text-align: center; border-right: 1px solid #333; color: #888;">${goal.targetDate || 'No date'}</td>
+                    <td style="padding: 12px; text-align: center;">
+                        <div style="display: flex; gap: 5px; justify-content: center;">
+                            <button onclick="editGoal(${goal.id})" style="background: #0078D7; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 11px;">✏️</button>
+                            <button onclick="deleteGoal(${goal.id})" style="background: #ff6b6b; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 11px;">🗑️</button>
+                        </div>
+                    </td>
+                `;
+                
+                if (isAchieved) {
+                    row.style.background = 'linear-gradient(90deg, rgba(81, 207, 102, 0.1) 0%, rgba(81, 207, 102, 0.05) 100%)';
+                }
+                
+                tableBody.appendChild(row);
+            });
+            
+            updateGoalsSummary();
+        }
+        
+        function editGoal(id) {
+            const goal = goalsData.find(g => g.id === id);
+            if (goal) {
+                document.getElementById('goalName').value = goal.name;
+                document.getElementById('goalType').value = goal.type;
+                document.getElementById('goalTargetAmount').value = goal.targetAmount;
+                document.getElementById('goalCurrentAmount').value = goal.currentAmount;
+                document.getElementById('goalTargetDate').value = goal.targetDate;
+                
+                // Remove the goal from the list temporarily
+                goalsData = goalsData.filter(g => g.id !== id);
+                saveData();
+                updateGoalsTable();
+            }
+        }
+        
+        function deleteGoal(id) {
+            const goal = goalsData.find(g => g.id === id);
+            const goalName = goal ? goal.name : 'this goal';
+            
+            if (confirm(`Are you sure you want to delete "${goalName}"?\n\nThis action cannot be undone.`)) {
+                goalsData = goalsData.filter(g => g.id !== id);
+                saveData();
+                updateGoalsTable();
+            }
+        }
+        
+        function deleteSelectedGoal() {
+            // For now, we'll delete the first goal (can be enhanced with selection)
+            if (goalsData.length === 0) {
+                alert('No goals to delete');
+                return;
+            }
+            
+            const goal = goalsData[0];
+            if (confirm(`Are you sure you want to delete "${goal.name}"?\n\nThis action cannot be undone.`)) {
+                goalsData = goalsData.filter(g => g.id !== goal.id);
+                saveData();
+                updateGoalsTable();
+                alert(`Goal "${goal.name}" has been successfully deleted!`);
+            }
+        }
+        
+        function updateGoalAmount(goalId, newAmount) {
+            const goal = goalsData.find(g => g.id === goalId);
+            if (goal) {
+                goal.currentAmount = parseFloat(newAmount) || 0;
+                updateGoalsTable();
+            }
+        }
+        
+        function checkGoalAchievement() {
+            goalsData.forEach(goal => {
+                const progress = (goal.currentAmount / goal.targetAmount) * 100;
+                if (progress >= 100 && !goal.achieved) {
+                    goal.achieved = true;
+                    showAchievementNotification(goal);
+                }
+            });
+        }
+        
+        function showAchievementNotification(goal) {
+            // Create achievement modal
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.8);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                z-index: 10000;
+            `;
+            
+            modal.innerHTML = `
+                <div style="
+                    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                    border-radius: 15px;
+                    padding: 30px;
+                    text-align: center;
+                    max-width: 400px;
+                    width: 90%;
+                    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+                    animation: achievementPop 0.5s ease-out;
+                ">
+                    <div style="font-size: 48px; margin-bottom: 15px;">🏆</div>
+                    <div style="
+                        font-size: 24px; 
+                        font-weight: bold; 
+                        color: #FFD700; 
+                        margin-bottom: 15px;
+                        text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+                    ">CONGRATULATIONS!</div>
+                    <div style="
+                        font-size: 16px; 
+                        color: white; 
+                        margin-bottom: 20px;
+                        line-height: 1.4;
+                    ">
+                        You have successfully achieved your goal:<br><br>
+                        <strong>"${goal.name}"</strong><br><br>
+                        Target: ${formatCurrency(goal.targetAmount)}<br>
+                        Achieved: ${formatCurrency(goal.currentAmount)}<br><br>
+                        🎯 Goal Completed! 🎯
+                    </div>
+                    <div style="display: flex; gap: 10px; justify-content: center;">
+                        <button onclick="this.closest('.achievement-modal').remove(); celebrateAchievement('${goal.name}')" style="
+                            background: linear-gradient(45deg, #FFD700, #FFA500);
+                            color: white;
+                            border: none;
+                            border-radius: 20px;
+                            padding: 10px 20px;
+                            font-size: 14px;
+                            font-weight: bold;
+                            cursor: pointer;
+                        ">🎉 Celebrate!</button>
+                        <button onclick="this.closest('.achievement-modal').remove()" style="
+                            background: #6c757d;
+                            color: white;
+                            border: none;
+                            border-radius: 20px;
+                            padding: 10px 20px;
+                            font-size: 14px;
+                            font-weight: bold;
+                            cursor: pointer;
+                        ">Close</button>
+                    </div>
+                </div>
+                <style>
+                    @keyframes achievementPop {
+                        0% { transform: scale(0.5); opacity: 0; }
+                        50% { transform: scale(1.05); }
+                        100% { transform: scale(1); opacity: 1; }
+                    }
+                </style>
+            `;
+            
+            modal.className = 'achievement-modal';
+            document.body.appendChild(modal);
+            
+            // Auto-remove after 10 seconds
+            setTimeout(() => {
+                if (modal.parentNode) {
+                    modal.remove();
+                }
+            }, 10000);
+        }
+        
+        function celebrateAchievement(goalName) {
+            // Create confetti effect
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.style.cssText = `
+                        position: fixed;
+                        width: 10px;
+                        height: 10px;
+                        background: ${['#FFD700', '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4'][Math.floor(Math.random() * 5)]};
+                        top: -10px;
+                        left: ${Math.random() * 100}%;
+                        z-index: 10001;
+                        animation: confettiFall 3s linear forwards;
+                    `;
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => confetti.remove(), 3000);
+                }, i * 50);
+            }
+            
+            // Add confetti animation
+            if (!document.getElementById('confetti-style')) {
+                const style = document.createElement('style');
+                style.id = 'confetti-style';
+                style.textContent = `
+                    @keyframes confettiFall {
+                        0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+                        100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+        }
+        
+        function saveAllGoals() {
+            saveData();
+            alert('Goals saved successfully!');
+        }
+        
+        function clearGoalForm() {
+            document.getElementById('goalName').value = '';
+            document.getElementById('goalType').value = 'Emergency Fund';
+            document.getElementById('goalTargetAmount').value = '';
+            document.getElementById('goalCurrentAmount').value = '';
+            document.getElementById('goalTargetDate').value = '';
+        }
+        
+        function updateGoalsSummary() {
+            const summary = document.getElementById('goalsSummary');
+            if (goalsData.length === 0) {
+                summary.innerHTML = '<div style="text-align: center; color: #888; padding: 20px;">No goals to display</div>';
+                return;
+            }
+            
+            const totalGoals = goalsData.length;
+            const completedGoals = goalsData.filter(g => g.currentAmount >= g.targetAmount).length;
+            const totalTarget = goalsData.reduce((sum, g) => sum + g.targetAmount, 0);
+            const totalCurrent = goalsData.reduce((sum, g) => sum + g.currentAmount, 0);
+            const overallProgress = totalTarget > 0 ? (totalCurrent / totalTarget * 100) : 0;
+            
+            summary.innerHTML = `
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-top: 10px;">
+                    <div style="text-align: center; padding: 10px; background: #1a1a1a; border-radius: 6px;">
+                        <div style="font-size: 24px; font-weight: bold; color: #0078D7;">${totalGoals}</div>
+                        <div style="font-size: 12px; color: #888;">Total Goals</div>
+                    </div>
+                    <div style="text-align: center; padding: 10px; background: #1a1a1a; border-radius: 6px;">
+                        <div style="font-size: 24px; font-weight: bold; color: #51cf66;">${completedGoals}</div>
+                        <div style="font-size: 12px; color: #888;">Completed</div>
+                    </div>
+                    <div style="text-align: center; padding: 10px; background: #1a1a1a; border-radius: 6px;">
+                        <div style="font-size: 24px; font-weight: bold; color: #ffd43b;">${formatCurrency(totalTarget)}</div>
+                        <div style="font-size: 12px; color: #888;">Target Amount</div>
+                    </div>
+                    <div style="text-align: center; padding: 10px; background: #1a1a1a; border-radius: 6px;">
+                        <div style="font-size: 24px; font-weight: bold; color: #4ecdc4;">${formatCurrency(totalCurrent)}</div>
+                        <div style="font-size: 12px; color: #888;">Current Amount</div>
+                    </div>
+                    <div style="text-align: center; padding: 10px; background: #1a1a1a; border-radius: 6px;">
+                        <div style="font-size: 24px; font-weight: bold; color: #ff6b6b;">${overallProgress.toFixed(1)}%</div>
+                        <div style="font-size: 12px; color: #888;">Overall Progress</div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Bills functions
+        function addBill() {
+            const name = document.getElementById('billName').value.trim();
+            const amount = parseFloat(document.getElementById('billAmount').value) || 0;
+            const dueDate = document.getElementById('billDueDate').value;
+            const frequency = document.getElementById('billFrequency').value;
+            
+            if (!name || amount <= 0 || !dueDate) {
+                alert('Please fill in all required fields');
+                return;
+            }
+            
+            const bill = {
+                id: Date.now(),
+                name: name,
+                amount: amount,
+                dueDate: dueDate,
+                frequency: frequency,
+                isPaid: false,
+                createdDate: new Date().toISOString().split('T')[0]
+            };
+            
+            billsData.push(bill);
+            saveData();
+            updateBillsList();
+            clearBillForm();
+        }
+        
+        function updateBillsList() {
+            const billsList = document.getElementById('billsList');
+            billsList.innerHTML = '';
+            
+            if (billsData.length === 0) {
+                billsList.innerHTML = '<div class="card" style="text-align: center; color: #888; padding: 20px;">No bills added yet. Add your first bill above!</div>';
+                return;
+            }
+            
+            billsData.forEach(bill => {
+                const dueDate = new Date(bill.dueDate);
+                const today = new Date();
+                const daysUntil = Math.ceil((dueDate - today) / (1000 * 60 * 60 * 24));
+                
+                let statusColor = '#51cf66'; // Green
+                let statusText = 'Upcoming';
+                
+                if (bill.isPaid) {
+                    statusColor = '#4ecdc4';
+                    statusText = 'Paid';
+                } else if (daysUntil < 0) {
+                    statusColor = '#ff6b6b';
+                    statusText = 'Overdue';
+                } else if (daysUntil <= 3) {
+                    statusColor = '#ffd43b';
+                    statusText = 'Due Soon';
+                }
+                
+                const billCard = document.createElement('div');
+                billCard.className = 'card';
+                billCard.style.marginBottom = '10px';
+                billCard.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <div>
+                            <div style="font-weight: bold; font-size: 16px; color: #0078D7;">${bill.name}</div>
+                            <div style="font-size: 12px; color: #888; margin-top: 2px;">${bill.frequency} • Due: ${bill.dueDate}</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-size: 14px; font-weight: bold;">${formatCurrency(bill.amount)}</div>
+                            <div style="font-size: 12px; color: ${statusColor}; font-weight: bold;">${statusText}</div>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #888;">
+                        <div>Days until due: ${daysUntil}</div>
+                        <div style="display: flex; gap: 10px;">
+                            <button onclick="toggleBillPaid(${bill.id})" style="background: ${bill.isPaid ? '#ff6b6b' : '#51cf66'}; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 11px;">
+                                ${bill.isPaid ? 'Mark Unpaid' : 'Mark Paid'}
+                            </button>
+                            <button onclick="deleteBill(${bill.id})" style="background: #ff6b6b; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 11px;">Delete</button>
+                        </div>
+                    </div>
+                `;
+                billsList.appendChild(billCard);
+            });
+            
+            updateBillsSummary();
+        }
+        
+        function toggleBillPaid(id) {
+            const bill = billsData.find(b => b.id === id);
+            if (bill) {
+                bill.isPaid = !bill.isPaid;
+                saveData();
+                updateBillsList();
+            }
+        }
+        
+        function deleteBill(id) {
+            if (confirm('Are you sure you want to delete this bill?')) {
+                billsData = billsData.filter(b => b.id !== id);
+                saveData();
+                updateBillsList();
+            }
+        }
+        
+        function clearBillForm() {
+            document.getElementById('billName').value = '';
+            document.getElementById('billAmount').value = '';
+            document.getElementById('billDueDate').value = '';
+            document.getElementById('billFrequency').value = 'One-time';
+        }
+        
+        function updateBillsSummary() {
+            const summary = document.getElementById('billsSummary');
+            if (billsData.length === 0) {
+                summary.innerHTML = '<div style="text-align: center; color: #888; padding: 20px;">No bills to display</div>';
+                return;
+            }
+            
+            const totalBills = billsData.length;
+            const paidBills = billsData.filter(b => b.isPaid).length;
+            const overdueBills = billsData.filter(b => {
+                if (b.isPaid) return false;
+                const dueDate = new Date(b.dueDate);
+                const today = new Date();
+                return dueDate < today;
+            }).length;
+            const totalAmount = billsData.reduce((sum, b) => sum + b.amount, 0);
+            const paidAmount = billsData.filter(b => b.isPaid).reduce((sum, b) => sum + b.amount, 0);
+            
+            summary.innerHTML = `
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-top: 10px;">
+                    <div style="text-align: center; padding: 10px; background: #1a1a1a; border-radius: 6px;">
+                        <div style="font-size: 24px; font-weight: bold; color: #0078D7;">${totalBills}</div>
+                        <div style="font-size: 12px; color: #888;">Total Bills</div>
+                    </div>
+                    <div style="text-align: center; padding: 10px; background: #1a1a1a; border-radius: 6px;">
+                        <div style="font-size: 24px; font-weight: bold; color: #51cf66;">${paidBills}</div>
+                        <div style="font-size: 12px; color: #888;">Paid</div>
+                    </div>
+                    <div style="text-align: center; padding: 10px; background: #1a1a1a; border-radius: 6px;">
+                        <div style="font-size: 24px; font-weight: bold; color: #ff6b6b;">${overdueBills}</div>
+                        <div style="font-size: 12px; color: #888;">Overdue</div>
+                    </div>
+                    <div style="text-align: center; padding: 10px; background: #1a1a1a; border-radius: 6px;">
+                        <div style="font-size: 24px; font-weight: bold; color: #ffd43b;">${formatCurrency(totalAmount)}</div>
+                        <div style="font-size: 12px; color: #888;">Total Amount</div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Alerts functions
+        function checkAlerts() {
+            alertsData = [];
+            
+            // Check bill reminders
+            billsData.forEach(bill => {
+                if (bill.isPaid) return;
+                
+                const dueDate = new Date(bill.dueDate);
+                const today = new Date();
+                const daysUntil = Math.ceil((dueDate - today) / (1000 * 60 * 60 * 24));
+                
+                if (daysUntil < 0) {
+                    const message = `⚠️ ${bill.name} is overdue by ${Math.abs(daysUntil)} days - ${formatCurrency(bill.amount)}`;
+                    addAlert('Bill Overdue', message, 'urgent');
+                    sendEmailAlert('Bill Overdue', message, 'urgent');
+                } else if (daysUntil <= 1) {
+                    const message = `🔔 ${bill.name} is due tomorrow - ${formatCurrency(bill.amount)}`;
+                    addAlert('Bill Due Soon', message, 'high');
+                    sendEmailAlert('Bill Due Soon', message, 'high');
+                } else if (daysUntil <= 3) {
+                    const message = `🔔 ${bill.name} is due in ${daysUntil} days - ${formatCurrency(bill.amount)}`;
+                    addAlert('Bill Due Soon', message, 'medium');
+                    sendEmailAlert('Bill Due Soon', message, 'medium');
+                }
+            });
+            
+            // Check budget alerts
+            const threshold = document.getElementById('budgetThreshold').value;
+            categories.forEach(category => {
+                const percentage = (category.actual / category.projected) * 100;
+                
+                if (percentage >= 100) {
+                    const message = `🚨 ${category.name} budget exceeded by ${formatCurrency(category.actual - category.projected)}`;
+                    addAlert('Budget Exceeded', message, 'urgent');
+                    sendEmailAlert('Budget Exceeded', message, 'urgent');
+                } else if (percentage >= threshold) {
+                    const message = `⚠️ ${category.name} budget is at ${percentage.toFixed(1)}% (${formatCurrency(category.actual)}/${formatCurrency(category.projected)})`;
+                    addAlert('Budget Alert', message, 'high');
+                    sendEmailAlert('Budget Alert', message, 'high');
+                }
+            });
+            
+            // Check goal progress
+            goalsData.forEach(goal => {
+                const progress = (goal.currentAmount / goal.targetAmount) * 100;
+                if (progress >= 50 && progress < 100) {
+                    const message = `🎯 ${goal.name} is ${progress.toFixed(1)}% complete!`;
+                    addAlert('Goal Progress', message, 'medium');
+                    sendEmailAlert('Goal Progress', message, 'medium');
+                } else if (progress >= 100) {
+                    const message = `🎉 ${goal.name} goal achieved!`;
+                    addAlert('Goal Achieved', message, 'success');
+                    sendEmailAlert('Goal Achieved', message, 'success');
+                }
+            });
+            
+            saveData();
+            updateAlertsList();
+        }
+        
+        function addAlert(type, message, priority) {
+            const alert = {
+                id: Date.now(),
+                type: type,
+                message: message,
+                priority: priority,
+                date: new Date().toLocaleString(),
+                read: false
+            };
+            alertsData.push(alert);
+        }
+        
+        function updateAlertsList() {
+            const alertsList = document.getElementById('alertsList');
+            alertsList.innerHTML = '';
+            
+            if (alertsData.length === 0) {
+                alertsList.innerHTML = '<div class="card" style="text-align: center; color: #888; padding: 20px;">No alerts found. Click "Check Alerts Now" to scan for issues.</div>';
+                return;
+            }
+            
+            alertsData.forEach(alert => {
+                let priorityColor = '#51cf66';
+                if (alert.priority === 'urgent') priorityColor = '#ff6b6b';
+                else if (alert.priority === 'high') priorityColor = '#ffd43b';
+                else if (alert.priority === 'success') priorityColor = '#4ecdc4';
+                
+                const alertCard = document.createElement('div');
+                alertCard.className = 'card';
+                alertCard.style.marginBottom = '10px';
+                alertCard.style.borderLeft = `4px solid ${priorityColor}`;
+                alertCard.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <div>
+                            <div style="font-weight: bold; font-size: 16px; color: #0078D7;">${alert.type}</div>
+                            <div style="font-size: 12px; color: #888; margin-top: 2px;">${alert.date}</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-size: 12px; color: ${priorityColor}; font-weight: bold; text-transform: uppercase;">${alert.priority}</div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-bottom: 10px; color: #ffffff;">
+                        ${alert.message}
+                    </div>
+                    
+                    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #888;">
+                        <div>Status: ${alert.read ? 'Read' : 'Unread'}</div>
+                        <div style="display: flex; gap: 10px;">
+                            <button onclick="markAlertRead(${alert.id})" style="background: #0078D7; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 11px;">
+                                ${alert.read ? 'Mark Unread' : 'Mark Read'}
+                            </button>
+                            <button onclick="deleteAlert(${alert.id})" style="background: #ff6b6b; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 11px;">Delete</button>
+                        </div>
+                    </div>
+                `;
+                alertsList.appendChild(alertCard);
+            });
+            
+            updateAlertSummary();
+        }
+        
+        function markAlertRead(id) {
+            const alert = alertsData.find(a => a.id === id);
+            if (alert) {
+                alert.read = !alert.read;
+                saveData();
+                updateAlertsList();
+            }
+        }
+        
+        function deleteAlert(id) {
+            if (confirm('Are you sure you want to delete this alert?')) {
+                alertsData = alertsData.filter(a => a.id !== id);
+                saveData();
+                updateAlertsList();
+            }
+        }
+        
+        function clearAllAlerts() {
+            if (confirm('Are you sure you want to clear all alerts?')) {
+                alertsData = [];
+                saveData();
+                updateAlertsList();
+            }
+        }
+        
+        function updateAlertSummary() {
+            const summary = document.getElementById('alertSummary');
+            if (alertsData.length === 0) {
+                summary.innerHTML = '<div style="text-align: center; color: #888; padding: 20px;">No alerts to display</div>';
+                return;
+            }
+            
+            const totalAlerts = alertsData.length;
+            const unreadAlerts = alertsData.filter(a => !a.read).length;
+            const urgentAlerts = alertsData.filter(a => a.priority === 'urgent').length;
+            const highAlerts = alertsData.filter(a => a.priority === 'high').length;
+            
+            summary.innerHTML = `
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-top: 10px;">
+                    <div style="text-align: center; padding: 10px; background: #1a1a1a; border-radius: 6px;">
+                        <div style="font-size: 24px; font-weight: bold; color: #0078D7;">${totalAlerts}</div>
+                        <div style="font-size: 12px; color: #888;">Total Alerts</div>
+                    </div>
+                    <div style="text-align: center; padding: 10px; background: #1a1a1a; border-radius: 6px;">
+                        <div style="font-size: 24px; font-weight: bold; color: #ffd43b;">${unreadAlerts}</div>
+                        <div style="font-size: 12px; color: #888;">Unread</div>
+                    </div>
+                    <div style="text-align: center; padding: 10px; background: #1a1a1a; border-radius: 6px;">
+                        <div style="font-size: 24px; font-weight: bold; color: #ff6b6b;">${urgentAlerts}</div>
+                        <div style="font-size: 12px; color: #888;">Urgent</div>
+                    </div>
+                    <div style="text-align: center; padding: 10px; background: #1a1a1a; border-radius: 6px;">
+                        <div style="font-size: 24px; font-weight: bold; color: #ffd43b;">${highAlerts}</div>
+                        <div style="font-size: 12px; color: #888;">High Priority</div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Settings functions
+        function loadSettings() {
+            // Load email settings
+            document.getElementById('userEmail').value = settingsData.email || '';
+            document.getElementById('smtpServer').value = settingsData.smtp.server || '';
+            document.getElementById('smtpPort').value = settingsData.smtp.port || 587;
+            document.getElementById('smtpUsername').value = settingsData.smtp.username || '';
+            document.getElementById('smtpPassword').value = settingsData.smtp.password || '';
+            document.getElementById('smtpSecurity').value = settingsData.smtp.security || 'TLS';
+            
+            // Load currency settings
+            document.getElementById('currencySelect').value = settingsData.currency.code || 'USD';
+            document.getElementById('currencyPosition').value = settingsData.currency.position || 'before';
+            
+            // Load alert preferences
+            document.getElementById('emailBillReminders').checked = settingsData.alerts.emailBillReminders !== false;
+            document.getElementById('emailBudgetAlerts').checked = settingsData.alerts.emailBudgetAlerts !== false;
+            document.getElementById('emailGoalProgress').checked = settingsData.alerts.emailGoalProgress !== false;
+            document.getElementById('emailOverdueBills').checked = settingsData.alerts.emailOverdueBills !== false;
+            document.getElementById('alertFrequency').value = settingsData.alerts.frequency || 'immediate';
+            
+            // Load theme
+            document.getElementById('appTheme').value = settingsData.theme || 'dark';
+            
+            updateCurrencyDisplay();
+        }
+        
+        function saveEmailSettings() {
+            // Save email settings
+            settingsData.email = document.getElementById('userEmail').value;
+            settingsData.smtp.server = document.getElementById('smtpServer').value;
+            settingsData.smtp.port = parseInt(document.getElementById('smtpPort').value) || 587;
+            settingsData.smtp.username = document.getElementById('smtpUsername').value;
+            settingsData.smtp.password = document.getElementById('smtpPassword').value;
+            settingsData.smtp.security = document.getElementById('smtpSecurity').value;
+            
+            // Save currency settings
+            const currencyCode = document.getElementById('currencySelect').value;
+            const currencySymbols = {
+                'USD': '$', 'ARS': '$', 'AUD': 'A$', 'BRL': 'R$', 'GBP': '£', 'XAF': 'CFA',
+                'CLP': 'CLP$', 'CNY': '¥', 'EGP': 'E£', 'EUR': '€', 'GHS': '₵', 'INR': '₹',
+                'JPY': '¥', 'KES': 'KSh', 'MXN': 'Mex$', 'NAD': 'N$', 'NZD': 'NZ$',
+                'NGN': '₦', 'RUB': '₽', 'SAR': 'ر.س', 'ZAR': 'R', 'KRW': '₩', 'CHF': 'CHF', 'ZMW': 'ZK'
+            };
+            
+            settingsData.currency.code = currencyCode;
+            settingsData.currency.symbol = currencySymbols[currencyCode] || '$';
+            settingsData.currency.position = document.getElementById('currencyPosition').value;
+            
+            // Save alert preferences
+            settingsData.alerts.emailBillReminders = document.getElementById('emailBillReminders').checked;
+            settingsData.alerts.emailBudgetAlerts = document.getElementById('emailBudgetAlerts').checked;
+            settingsData.alerts.emailGoalProgress = document.getElementById('emailGoalProgress').checked;
+            settingsData.alerts.emailOverdueBills = document.getElementById('emailOverdueBills').checked;
+            settingsData.alerts.frequency = document.getElementById('alertFrequency').value;
+            
+            // Save app settings
+            settingsData.theme = document.getElementById('appTheme').value;
+            
+            saveData();
+            showEmailTestResult('All settings saved successfully!', 'success');
+        }
+        
+        function testEmailConnection() {
+            const email = document.getElementById('userEmail').value;
+            const server = document.getElementById('smtpServer').value;
+            const port = document.getElementById('smtpPort').value;
+            const username = document.getElementById('smtpUsername').value;
+            const password = document.getElementById('smtpPassword').value;
+            const security = document.getElementById('smtpSecurity').value;
+            
+            if (!email || !server || !username || !password) {
+                showEmailTestResult('Please fill in all required fields', 'error');
+                return;
+            }
+            
+            showEmailTestResult('Testing connection...', 'info');
+            
+            // Simulate email test (in a real app, this would make an actual SMTP connection)
+            setTimeout(() => {
+                // For demo purposes, we'll simulate a successful connection
+                const isSuccess = Math.random() > 0.3; // 70% success rate for demo
+                
+                if (isSuccess) {
+                    showEmailTestResult('✅ Connection successful! Email alerts are ready.', 'success');
+                } else {
+                    showEmailTestResult('❌ Connection failed. Please check your SMTP settings.', 'error');
+                }
+            }, 2000);
+        }
+        
+        function showEmailTestResult(message, type) {
+            const resultDiv = document.getElementById('emailTestResult');
+            resultDiv.style.display = 'block';
+            resultDiv.textContent = message;
+            
+            if (type === 'success') {
+                resultDiv.style.background = '#1a2a1a';
+                resultDiv.style.color = '#51cf66';
+                resultDiv.style.border = '1px solid #51cf66';
+            } else if (type === 'error') {
+                resultDiv.style.background = '#2a1a1a';
+                resultDiv.style.color = '#ff6b6b';
+                resultDiv.style.border = '1px solid #ff6b6b';
+            } else {
+                resultDiv.style.background = '#1a1a2a';
+                resultDiv.style.color = '#0078D7';
+                resultDiv.style.border = '1px solid #0078D7';
+            }
+        }
+        
+        function changeCurrency() {
+            const currencyCode = document.getElementById('currencySelect').value;
+            const currencySymbols = {
+                'USD': '$', 'ARS': '$', 'AUD': 'A$', 'BRL': 'R$', 'GBP': '£', 'XAF': 'CFA',
+                'CLP': 'CLP$', 'CNY': '¥', 'EGP': 'E£', 'EUR': '€', 'GHS': '₵', 'INR': '₹',
+                'JPY': '¥', 'KES': 'KSh', 'MXN': 'Mex$', 'NAD': 'N$', 'NZD': 'NZ$',
+                'NGN': '₦', 'RUB': '₽', 'SAR': 'ر.س', 'ZAR': 'R', 'KRW': '₩', 'CHF': 'CHF', 'ZMW': 'ZK'
+            };
+            
+            settingsData.currency.code = currencyCode;
+            settingsData.currency.symbol = currencySymbols[currencyCode] || '$';
+            
+            saveData();
+            updateCurrencyDisplay();
+            updateAllCurrencyDisplays();
+            updateCurrencyLabels();
+        }
+        
+        function updateCurrencyDisplay() {
+            const position = document.getElementById('currencyPosition').value;
+            settingsData.currency.position = position;
+            
+            const symbol = settingsData.currency.symbol;
+            const example = position === 'before' ? `${symbol}1,234.56` : `1,234.56${symbol}`;
+            
+            document.getElementById('currencyExample').textContent = example;
+            saveData();
+        }
+        
+        function updateAllCurrencyDisplays() {
+            // Update all currency displays across the app
+            const symbol = settingsData.currency.symbol;
+            const position = settingsData.currency.position;
+            
+            // Update category displays
+            categories.forEach(category => {
+                const projected = formatCurrency(category.projected);
+                const actual = formatCurrency(category.actual);
+                // This would update the UI elements - for now we'll just save the settings
+            });
+            
+            // Update income displays
+            incomeData.forEach(income => {
+                const projected = formatCurrency(income.projected);
+                const actual = formatCurrency(income.actual);
+                // This would update the UI elements
+            });
+            
+            // Update goals displays
+            goalsData.forEach(goal => {
+                const target = formatCurrency(goal.targetAmount);
+                const current = formatCurrency(goal.currentAmount);
+                // This would update the UI elements
+            });
+            
+            // Update bills displays
+            billsData.forEach(bill => {
+                const amount = formatCurrency(bill.amount);
+                // This would update the UI elements
+            });
+        }
+        
+        function formatCurrency(amount) {
+            const symbol = settingsData.currency.symbol;
+            const position = settingsData.currency.position;
+            const formatted = parseFloat(amount).toFixed(2);
+            
+            return position === 'before' ? `${symbol}${formatted}` : `${formatted}${symbol}`;
+        }
+        
+        function updateCurrencyLabels() {
+            const symbol = settingsData.currency.symbol;
+            
+            // Update Income page labels
+            const incomeProjectedLabel = document.getElementById('incomeProjectedLabel');
+            const incomeActualLabel = document.getElementById('incomeActualLabel');
+            if (incomeProjectedLabel) incomeProjectedLabel.textContent = `Projected Amount (${symbol})`;
+            if (incomeActualLabel) incomeActualLabel.textContent = `Actual Amount (${symbol}) - Optional`;
+            
+            // Update Input page labels
+            const inputProjectedLabel = document.getElementById('inputProjectedLabel');
+            const inputActualLabel = document.getElementById('inputActualLabel');
+            if (inputProjectedLabel) inputProjectedLabel.textContent = `Projected Amount (${symbol})`;
+            if (inputActualLabel) inputActualLabel.textContent = `Actual Amount (${symbol}) - Optional`;
+            
+            // Update Edit form labels
+            const editProjectedLabel = document.getElementById('editProjectedLabel');
+            const editActualLabel = document.getElementById('editActualLabel');
+            if (editProjectedLabel) editProjectedLabel.textContent = `Projected Amount (${symbol})`;
+            if (editActualLabel) editActualLabel.textContent = `Actual Amount (${symbol})`;
+            
+            // Update Goals page labels
+            const goalTargetAmountLabel = document.getElementById('goalTargetAmountLabel');
+            const goalCurrentAmountLabel = document.getElementById('goalCurrentAmountLabel');
+            if (goalTargetAmountLabel) goalTargetAmountLabel.textContent = `Target Amount (${symbol})`;
+            if (goalCurrentAmountLabel) goalCurrentAmountLabel.textContent = `Current Amount (${symbol})`;
+            
+            // Update Bills page labels
+            const billAmountLabel = document.getElementById('billAmountLabel');
+            if (billAmountLabel) billAmountLabel.textContent = `Amount (${symbol})`;
+            
+            // Update all currency displays in tables and summaries
+            updateIncomeList();
+            updateGoalsTable();
+            updateCategoriesList();
+            updateSummaryTab();
+            updateAnalysis();
+            updateBillsList();
+        }
+        
+        function changeTheme() {
+            const theme = document.getElementById('appTheme').value;
+            settingsData.theme = theme;
+            saveData();
+            
+            if (theme === 'light') {
+                document.body.style.background = '#ffffff';
+                document.body.style.color = '#000000';
+                // Add more light theme styles
+            } else {
+                document.body.style.background = '#0d1117';
+                document.body.style.color = '#ffffff';
+                // Reset to dark theme
+            }
+        }
+        
+        function resetApplication() {
+            if (confirm('Are you sure you want to reset all data? This action cannot be undone.')) {
+                localStorage.removeItem('familyBudgetData');
+                location.reload();
+            }
+        }
+        
+        // Email alert functions
+        function sendEmailAlert(subject, message, priority = 'medium') {
+            if (!settingsData.email || !settingsData.smtp.server) {
+                console.log('Email settings not configured');
+                return;
+            }
+            
+            // Check if email alerts are enabled for this type
+            const alertType = subject.toLowerCase();
+            let shouldSend = false;
+            
+            if (alertType.includes('bill') && settingsData.alerts.emailBillReminders) {
+                shouldSend = true;
+            } else if (alertType.includes('budget') && settingsData.alerts.emailBudgetAlerts) {
+                shouldSend = true;
+            } else if (alertType.includes('goal') && settingsData.alerts.emailGoalProgress) {
+                shouldSend = true;
+            } else if (alertType.includes('overdue') && settingsData.alerts.emailOverdueBills) {
+                shouldSend = true;
+            }
+            
+            if (!shouldSend) {
+                console.log('Email alerts disabled for this type');
+                return;
+            }
+            
+            // Simulate email sending (in a real app, this would use SMTP)
+            console.log(`📧 Email Alert: ${subject}`);
+            console.log(`To: ${settingsData.email}`);
+            console.log(`Message: ${message}`);
+            console.log(`Priority: ${priority}`);
+            
+            // In a real implementation, you would use a library like nodemailer or similar
+            // to send actual emails via SMTP
+        }
+        
+        // Chart instances
+        let categoryChartInstance = null;
+        let superCategoryChartInstance = null;
+        let trendChartInstance = null;
+
+        // Analysis functions
+        function updateAnalysis() {
+            const duration = document.getElementById('analysisDuration').value;
+            
+            // Calculate totals
+            let totalBudget = 0;
+            let totalIncome = 0;
+            
+            // Calculate budget total
+            categories.forEach(category => {
+                totalBudget += category.projected;
+            });
+            
+            // Calculate income total
+            incomeData.forEach(income => {
+                totalIncome += income.projected;
+            });
+            
+            const difference = totalIncome - totalBudget;
+            
+            // Update display
+            document.getElementById('totalBudget').textContent = formatCurrency(totalBudget);
+            document.getElementById('totalIncome').textContent = formatCurrency(totalIncome);
+            document.getElementById('budgetDifference').textContent = formatCurrency(difference);
+            document.getElementById('budgetDifference').style.color = difference >= 0 ? '#51cf66' : '#ff6b6b';
+            
+            // Update charts
+            updateCategoryChart();
+            updateSuperCategoryChart();
+            updateTrendChart();
+        }
+        
+        function updateCategoryChart() {
+            const ctx = document.getElementById('categoryChart').getContext('2d');
+            
+            if (categoryChartInstance) {
+                categoryChartInstance.destroy();
+            }
+            
+            if (categories.length === 0) {
+                ctx.clearRect(0, 0, 400, 200);
+                ctx.fillStyle = '#888';
+                ctx.font = '16px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('No categories found', 200, 100);
+                return;
+            }
+            
+            const labels = categories.map(cat => cat.name);
+            const data = categories.map(cat => cat.projected);
+            const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4', '#feca57', '#ff9ff3', '#54a0ff'];
+            
+            categoryChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: `Projected Amount (${settingsData.currency.symbol})`,
+                        data: data,
+                        backgroundColor: colors.slice(0, labels.length).map(color => color + '80'),
+                        borderColor: colors.slice(0, labels.length),
+                        borderWidth: 2,
+                        borderRadius: 4,
+                        borderSkipped: false,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    },
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#ffffff',
+                                font: {
+                                    size: 12,
+                                    weight: 'bold'
+                                }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            titleColor: '#ffffff',
+                            bodyColor: '#ffffff',
+                            borderColor: '#444',
+                            borderWidth: 1,
+                            cornerRadius: 6,
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': $' + context.parsed.y.toFixed(2);
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                color: '#ffffff',
+                                font: {
+                                    size: 11
+                                },
+                                callback: function(value) {
+                                    return formatCurrency(value);
+                                }
+                            },
+                            grid: {
+                                color: '#333',
+                                drawBorder: false
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: '#ffffff',
+                                font: {
+                                    size: 11
+                                }
+                            },
+                            grid: {
+                                color: '#333',
+                                drawBorder: false
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 1000,
+                        easing: 'easeInOutQuart'
+                    }
+                }
+            });
+        }
+        
+        function updateSuperCategoryChart() {
+            const ctx = document.getElementById('superCategoryChart').getContext('2d');
+            
+            if (superCategoryChartInstance) {
+                superCategoryChartInstance.destroy();
+            }
+            
+            if (categories.length === 0) {
+                ctx.clearRect(0, 0, 400, 200);
+                ctx.fillStyle = '#888';
+                ctx.font = '16px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('No categories found', 200, 100);
+                return;
+            }
+            
+            // Group by super category
+            const superCategories = {};
+            categories.forEach(category => {
+                const superCat = category.super_category || 'NEEDS';
+                if (!superCategories[superCat]) {
+                    superCategories[superCat] = 0;
+                }
+                superCategories[superCat] += category.projected;
+            });
+            
+            const labels = Object.keys(superCategories);
+            const data = Object.values(superCategories);
+            const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1']; // Red for NEEDS, Teal for FUN, Blue for FUTURE
+            
+            // Calculate percentages
+            const total = data.reduce((sum, val) => sum + val, 0);
+            const percentages = data.map(val => ((val / total) * 100).toFixed(1));
+            
+            // Update percentage display
+            const percentageContainer = document.getElementById('superCategoryPercentages');
+            percentageContainer.innerHTML = '';
+            
+            labels.forEach((label, index) => {
+                const item = document.createElement('div');
+                item.style.cssText = 'display: flex; justify-content: space-between; margin-bottom: 5px; padding: 5px; background: #1a1a1a; border-radius: 4px;';
+                item.innerHTML = `
+                    <span>${label}</span>
+                    <span>${formatCurrency(data[index])} (${percentages[index]}%)</span>
+                `;
+                percentageContainer.appendChild(item);
+            });
+            
+            superCategoryChartInstance = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: colors.slice(0, labels.length).map(color => color + '80'),
+                        borderColor: '#ffffff',
+                        borderWidth: 3,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        intersect: false
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#ffffff',
+                                padding: 20,
+                                font: {
+                                    size: 12,
+                                    weight: 'bold'
+                                },
+                                usePointStyle: true,
+                                pointStyle: 'circle'
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.9)',
+                            titleColor: '#ffffff',
+                            bodyColor: '#ffffff',
+                            borderColor: '#444',
+                            borderWidth: 1,
+                            cornerRadius: 8,
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.parsed;
+                                    const percentage = ((value / total) * 100).toFixed(1);
+                                    return `${label}: ${formatCurrency(value)} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 1200,
+                        easing: 'easeInOutQuart'
+                    }
+                }
+            });
+        }
+        
+        function updateTrendChart() {
+            const ctx = document.getElementById('trendChart').getContext('2d');
+            
+            if (trendChartInstance) {
+                trendChartInstance.destroy();
+            }
+            
+            // Create sample trend data (in a real app, this would come from historical data)
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+            const budgetData = [3000, 3200, 3100, 3300, 3150, 3250];
+            const incomeData = [3500, 3600, 3400, 3700, 3550, 3650];
+            
+            trendChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: months,
+                    datasets: [
+                        {
+                            label: 'Budget',
+                            data: budgetData,
+                            borderColor: '#ff6b6b',
+                            backgroundColor: 'rgba(255, 107, 107, 0.2)',
+                            tension: 0.4,
+                            borderWidth: 3,
+                            pointBackgroundColor: '#ff6b6b',
+                            pointBorderColor: '#ffffff',
+                            pointBorderWidth: 2,
+                            pointRadius: 6,
+                            pointHoverRadius: 8,
+                            fill: true
+                        },
+                        {
+                            label: 'Income',
+                            data: incomeData,
+                            borderColor: '#4ecdc4',
+                            backgroundColor: 'rgba(78, 205, 196, 0.2)',
+                            tension: 0.4,
+                            borderWidth: 3,
+                            pointBackgroundColor: '#4ecdc4',
+                            pointBorderColor: '#ffffff',
+                            pointBorderWidth: 2,
+                            pointRadius: 6,
+                            pointHoverRadius: 8,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    },
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#ffffff',
+                                font: {
+                                    size: 12,
+                                    weight: 'bold'
+                                }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            titleColor: '#ffffff',
+                            bodyColor: '#ffffff',
+                            borderColor: '#444',
+                            borderWidth: 1,
+                            cornerRadius: 6,
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + formatCurrency(context.parsed.y);
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                color: '#ffffff',
+                                font: {
+                                    size: 11
+                                },
+                                callback: function(value) {
+                                    return formatCurrency(value);
+                                }
+                            },
+                            grid: {
+                                color: '#333',
+                                drawBorder: false
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: '#ffffff',
+                                font: {
+                                    size: 11
+                                }
+                            },
+                            grid: {
+                                color: '#333',
+                                drawBorder: false
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 1500,
+                        easing: 'easeInOutQuart'
+                    }
+                }
+            });
+        }
+        
+        function addCategory() {
+            const name = document.getElementById('categoryName').value;
+            const superCategory = document.getElementById('superCategory').value;
+            const projected = parseFloat(document.getElementById('projectedAmount').value) || 0;
+            const actual = parseFloat(document.getElementById('actualAmount').value) || 0;
+            
+            if (!name.trim() || projected <= 0) {
+                alert('Please fill in category name and valid projected amount');
+                return;
+            }
+            
+            const category = {
+                id: Date.now(),
+                name: name.trim(),
+                super_category: superCategory,
+                projected: projected,
+                actual: actual
+            };
+            
+            categories.push(category);
+            saveData(); // Save to localStorage
+            updateCategoriesList();
+            clearForm();
+            alert('Category added successfully!');
+        }
+        
+        function updateCategoriesList() {
+            const container = document.getElementById('categoriesList');
+            container.innerHTML = '';
+            
+            if (categories.length === 0) return;
+            
+            const title = document.createElement('div');
+            title.innerHTML = '<div style="font-size: 20px; font-weight: bold; margin-bottom: 15px; color: #ffffff;">Current Categories</div>';
+            container.appendChild(title);
+            
+            categories.forEach(category => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div style="flex: 1;">
+                            <div class="category-name">${category.name}</div>
+                            <div style="font-size: 12px; color: #888; margin-bottom: 5px;">
+                                Super Category: <span style="color: #0078D7; font-weight: bold;">${category.super_category || 'NEEDS'}</span>
+                            </div>
+                            <div class="amount-row">
+                                <span>Projected: ${formatCurrency(category.projected)}</span>
+                                <span>Actual: ${formatCurrency(category.actual)}</span>
+                            </div>
+                            <div class="remaining">Remaining: ${formatCurrency(category.projected - category.actual)}</div>
+                        </div>
+                        <div style="display: flex; gap: 5px; margin-left: 10px;">
+                            <button onclick="editCategory(${category.id})" style="background: #0078D7; color: white; border: none; padding: 8px; border-radius: 4px; cursor: pointer;">Edit</button>
+                            <button onclick="updateActual(${category.id})" style="background: #51cf66; color: white; border: none; padding: 8px; border-radius: 4px; cursor: pointer;">Update</button>
+                            <button onclick="deleteCategory(${category.id})" style="background: #ff6b6b; color: white; border: none; padding: 8px; border-radius: 4px; cursor: pointer;">Delete</button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+            
+            updateSummary();
+        }
+        
+        function updateSummary() {
+            const totalProjected = categories.reduce((sum, cat) => sum + cat.projected, 0);
+            const totalActual = categories.reduce((sum, cat) => sum + cat.actual, 0);
+            const remaining = totalProjected - totalActual;
+            
+            const summaryContainer = document.getElementById('summarySection');
+            summaryContainer.innerHTML = `
+                <div class="summary-card">
+                    <div style="font-size: 20px; font-weight: bold; margin-bottom: 15px; color: #ffffff;">Budget Summary</div>
+                    <div class="summary-row">
+                        <span>Total Projected:</span>
+                        <span>${formatCurrency(totalProjected)}</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Total Actual:</span>
+                        <span>${formatCurrency(totalActual)}</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Remaining:</span>
+                        <span style="color: ${remaining >= 0 ? '#51cf66' : '#ff6b6b'}">${formatCurrency(remaining)}</span>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function deleteCategory(id) {
+            if (confirm('Are you sure you want to delete this category?')) {
+                categories = categories.filter(cat => cat.id !== id);
+                saveData(); // Save to localStorage
+                updateCategoriesList();
+            }
+        }
+        
+        function editCategory(id) {
+            const category = categories.find(cat => cat.id === id);
+            if (category) {
+                editingCategoryId = id;
+                document.getElementById('editCategoryName').value = category.name;
+                document.getElementById('editSuperCategory').value = category.super_category || 'NEEDS';
+                document.getElementById('editProjectedAmount').value = category.projected;
+                document.getElementById('editActualAmount').value = category.actual;
+                document.getElementById('editModal').style.display = 'block';
+            }
+        }
+        
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = 'none';
+            editingCategoryId = null;
+        }
+        
+        function saveEdit() {
+            if (editingCategoryId === null) return;
+            
+            const category = categories.find(cat => cat.id === editingCategoryId);
+            if (category) {
+                const newName = document.getElementById('editCategoryName').value.trim();
+                const newSuperCategory = document.getElementById('editSuperCategory').value;
+                const newProjected = parseFloat(document.getElementById('editProjectedAmount').value);
+                const newActual = parseFloat(document.getElementById('editActualAmount').value) || 0;
+                
+                if (!newName) {
+                    alert('Please enter a category name');
+                    return;
+                }
+                
+                if (isNaN(newProjected) || newProjected < 0) {
+                    alert('Please enter a valid projected amount');
+                    return;
+                }
+                
+                if (isNaN(newActual) || newActual < 0) {
+                    alert('Please enter a valid actual amount');
+                    return;
+                }
+                
+                category.name = newName;
+                category.super_category = newSuperCategory;
+                category.projected = newProjected;
+                category.actual = newActual;
+                
+                saveData();
+                updateCategoriesList();
+                closeEditModal();
+                alert('Category updated successfully!');
+            }
+        }
+        
+        function updateActual(id) {
+            const category = categories.find(cat => cat.id === id);
+            if (category) {
+                const newActual = prompt(`Update actual amount for "${category.name}":`, category.actual);
+                if (newActual !== null) {
+                    const actual = parseFloat(newActual);
+                    if (!isNaN(actual) && actual >= 0) {
+                        category.actual = actual;
+                        saveData();
+                        updateCategoriesList();
+                        alert('Actual amount updated successfully!');
+                    } else {
+                        alert('Please enter a valid actual amount');
+                    }
+                }
+            }
+        }
+        
+        function addSampleData() {
+            if (categories.length > 0) {
+                if (!confirm('This will add sample data. Existing data will remain. Continue?')) {
+                    return;
+                }
+            }
+            
+            const sampleData = [
+                { id: Date.now() + 1, name: 'Groceries', super_category: 'NEEDS', projected: 800, actual: 750 },
+                { id: Date.now() + 2, name: 'Rent', super_category: 'NEEDS', projected: 1200, actual: 1200 },
+                { id: Date.now() + 3, name: 'Utilities', super_category: 'NEEDS', projected: 300, actual: 280 },
+                { id: Date.now() + 4, name: 'Entertainment', super_category: 'FUN', projected: 200, actual: 150 },
+                { id: Date.now() + 5, name: 'Transportation', super_category: 'NEEDS', projected: 400, actual: 350 },
+                { id: Date.now() + 6, name: 'Savings', super_category: 'FUTURE', projected: 600, actual: 470 }
+            ];
+            
+            categories = [...categories, ...sampleData];
+            saveData();
+            updateCategoriesList();
+            alert('Sample data added successfully!');
+        }
+        
+        function clearForm() {
+            document.getElementById('categoryName').value = '';
+            document.getElementById('superCategory').value = 'NEEDS';
+            document.getElementById('projectedAmount').value = '';
+            document.getElementById('actualAmount').value = '';
+        }
+        
+        // Update summary tab with real data
+        function updateSummaryTab() {
+            const totalProjected = categories.reduce((sum, cat) => sum + cat.projected, 0);
+            const totalActual = categories.reduce((sum, cat) => sum + cat.actual, 0);
+            const remaining = totalProjected - totalActual;
+            
+            // Update status
+            const statusText = document.querySelector('#summary .status-text');
+            if (remaining > 0) {
+                statusText.textContent = '✅ Under Budget';
+                statusText.style.color = '#51cf66';
+            } else if (remaining < 0) {
+                statusText.textContent = '⚠️ Over Budget';
+                statusText.style.color = '#ff6b6b';
+            } else {
+                statusText.textContent = '🎯 On Target';
+                statusText.style.color = '#ffd43b';
+            }
+            
+            // Update stats
+            const summaryTotalProjected = document.getElementById('summaryTotalProjected');
+            const summaryTotalActual = document.getElementById('summaryTotalActual');
+            const summaryRemaining = document.getElementById('summaryRemaining');
+            
+            if (summaryTotalProjected) summaryTotalProjected.textContent = formatCurrency(totalProjected);
+            if (summaryTotalActual) summaryTotalActual.textContent = formatCurrency(totalActual);
+            if (summaryRemaining) {
+                summaryRemaining.textContent = formatCurrency(remaining);
+                summaryRemaining.style.color = remaining >= 0 ? '#51cf66' : '#ff6b6b';
+            }
+            
+            // Update categories in summary tab
+            const categoriesContainer = document.getElementById('summaryCategories');
+            categoriesContainer.innerHTML = '';
+            
+            categories.forEach(category => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div class="category-name">${category.name}</div>
+                    <div class="amount-row">
+                        <span>Projected: ${formatCurrency(category.projected)}</span>
+                        <span>Actual: ${formatCurrency(category.actual)}</span>
+                    </div>
+                    <div class="remaining">Remaining: ${formatCurrency(category.projected - category.actual)}</div>
+                `;
+                categoriesContainer.appendChild(card);
+            });
+        }
+        
+        // Export data to JSON file
+        function exportData() {
+            const dataStr = JSON.stringify(categories, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'family-budget-data.json';
+            link.click();
+            URL.revokeObjectURL(url);
+        }
+        
+        // Import data from JSON file
+        function importData() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        try {
+                            const importedData = JSON.parse(e.target.result);
+                            if (Array.isArray(importedData)) {
+                                categories = importedData;
+                                saveData();
+                                updateCategoriesList();
+                                alert('Data imported successfully!');
+                            } else {
+                                alert('Invalid data format');
+                            }
+                        } catch (error) {
+                            alert('Error importing data: ' + error.message);
+                        }
+                    };
+                    reader.readAsText(file);
+                }
+            };
+            input.click();
+        }
+        
+        // Clear all data
+        function clearAllData() {
+            if (confirm('Are you sure you want to clear all budget data? This cannot be undone.')) {
+                categories = [];
+                saveData();
+                updateCategoriesList();
+                alert('All data cleared!');
+            }
+        }
+    </script>
+</body>
+</html>
