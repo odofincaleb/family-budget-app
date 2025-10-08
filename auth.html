@@ -350,8 +350,8 @@
                 if (result.success) {
                     showMessage('Registration successful! Redirecting...', 'success');
                     setTimeout(() => {
-                        window.location.href = '/index.html';
-                    }, 2000);
+                        window.location.href = 'index.html';
+                    }, 1000);
                 } else {
                     showMessage('Registration failed: ' + result.error, 'error');
                 }
@@ -371,8 +371,8 @@
                 if (result.success) {
                     showMessage('Login successful! Redirecting...', 'success');
                     setTimeout(() => {
-                        window.location.href = '/index.html';
-                    }, 2000);
+                        window.location.href = 'index.html';
+                    }, 1000);
                 } else {
                     showMessage('Login failed: ' + result.error, 'error');
                 }
@@ -403,6 +403,16 @@
             if (registerForm) {
                 registerForm.onsubmit = handleRegister;
             }
+            
+            // Check if user is already logged in
+            setTimeout(() => {
+                if (window.firebaseAuthService && window.firebaseAuthService.isAuthenticated()) {
+                    showMessage('Already logged in! Redirecting...', 'success');
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 1000);
+                }
+            }, 2000);
         });
     </script>
 </body>
