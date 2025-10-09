@@ -54,7 +54,12 @@ class FirebaseAuthService {
   // Login user
   async login(email, password) {
     try {
+      console.log('Firebase login attempt for:', email);
+      console.log('Firebase auth object:', firebase.auth);
+      console.log('Firebase signInWithEmailAndPassword function:', firebase.signInWithEmailAndPassword);
+      
       const userCredential = await firebase.signInWithEmailAndPassword(firebase.auth, email, password);
+      console.log('Login successful, user:', userCredential.user);
       return { success: true, user: userCredential.user };
     } catch (error) {
       console.error('Login error:', error);
