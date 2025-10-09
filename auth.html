@@ -300,6 +300,13 @@
         </div>
 
         <div class="success-message" id="successMessage"></div>
+        
+        <!-- Manual redirect button for testing -->
+        <div style="text-align: center; margin-top: 20px;">
+            <button onclick="window.location.replace('index.html')" style="background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">
+                Go to Main App (Manual)
+            </button>
+        </div>
     </div>
 
     <!-- Firebase Scripts -->
@@ -349,9 +356,8 @@
                 const result = await window.firebaseAuthService.register(email, password, { displayName: name });
                 if (result.success) {
                     showMessage('Registration successful! Redirecting...', 'success');
-                    setTimeout(() => {
-                        window.location.href = 'index.html';
-                    }, 1000);
+                    // Force redirect immediately
+                    window.location.replace('index.html');
                 } else {
                     showMessage('Registration failed: ' + result.error, 'error');
                 }
@@ -370,9 +376,8 @@
                 const result = await window.firebaseAuthService.login(email, password);
                 if (result.success) {
                     showMessage('Login successful! Redirecting...', 'success');
-                    setTimeout(() => {
-                        window.location.href = 'index.html';
-                    }, 1000);
+                    // Force redirect immediately
+                    window.location.replace('index.html');
                 } else {
                     showMessage('Login failed: ' + result.error, 'error');
                 }
@@ -408,9 +413,8 @@
             setTimeout(() => {
                 if (window.firebaseAuthService && window.firebaseAuthService.isAuthenticated()) {
                     showMessage('Already logged in! Redirecting...', 'success');
-                    setTimeout(() => {
-                        window.location.href = 'index.html';
-                    }, 1000);
+                    // Force redirect immediately
+                    window.location.replace('index.html');
                 }
             }, 2000);
         });
