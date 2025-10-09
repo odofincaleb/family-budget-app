@@ -1434,7 +1434,17 @@ Ready to export!`;
         // Initialize app
         document.addEventListener('DOMContentLoaded', function() {
             loadData();
-            checkAuthentication();
+            // Wait for Firebase to be ready before checking authentication
+            setTimeout(() => {
+                checkAuthentication();
+            }, 2000);
+            
+            // Add a flag to prevent redirect loops
+            if (sessionStorage.getItem('authChecked')) {
+                console.log('Authentication already checked this session');
+                return;
+            }
+            sessionStorage.setItem('authChecked', 'true');
             
             // Add threshold slider functionality
             const thresholdSlider = document.getElementById('budgetThreshold');
@@ -3209,8 +3219,11 @@ Ready to export!`;
         
         // Authentication functions
         function checkAuthentication() {
+            console.log('Checking authentication...');
+            
             // Check Firebase authentication first
             if (window.firebaseAuthService && window.firebaseAuthService.isAuthenticated()) {
+                console.log('Firebase user authenticated');
                 const user = window.firebaseAuthService.getCurrentUser();
                 document.getElementById('userProfile').style.display = 'flex';
                 document.getElementById('authRequired').style.display = 'none';
@@ -3231,6 +3244,7 @@ Ready to export!`;
             
             // Fallback to localStorage authentication
             if (typeof authManager !== 'undefined' && authManager.isAuthenticated) {
+                console.log('LocalStorage user authenticated');
                 // User is authenticated
                 document.getElementById('userProfile').style.display = 'flex';
                 document.getElementById('authRequired').style.display = 'none';
@@ -3247,6 +3261,7 @@ Ready to export!`;
                     userManager.migrateLocalDataToUser();
                 }
             } else {
+                console.log('No user authenticated - showing auth required');
                 // User not authenticated
                 document.getElementById('userProfile').style.display = 'none';
                 document.getElementById('authRequired').style.display = 'block';
