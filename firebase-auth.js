@@ -17,6 +17,13 @@ class FirebaseAuthService {
         this.onUserSignedOut();
       }
     });
+    
+    // Check if user is already authenticated on init
+    const currentUser = firebase.auth.currentUser;
+    if (currentUser) {
+      this.currentUser = currentUser;
+      console.log('User already authenticated:', currentUser.email);
+    }
   }
 
   // Register new user

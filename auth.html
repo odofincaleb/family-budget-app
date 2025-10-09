@@ -303,8 +303,11 @@
         
         <!-- Manual redirect button for testing -->
         <div style="text-align: center; margin-top: 20px;">
-            <button onclick="window.location.replace('index.html')" style="background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">
+            <button onclick="window.location.replace('index.html')" style="background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin-right: 10px;">
                 Go to Main App (Manual)
+            </button>
+            <button onclick="testAuth()" style="background: #28a745; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">
+                Test Auth State
             </button>
         </div>
     </div>
@@ -395,6 +398,16 @@
             setTimeout(() => {
                 messageDiv.style.display = 'none';
             }, 5000);
+        }
+        
+        // Test authentication state
+        function testAuth() {
+            console.log('=== AUTH TEST ===');
+            console.log('Firebase Auth Service:', window.firebaseAuthService);
+            console.log('Firebase Auth:', window.firebase?.auth);
+            console.log('Current User:', window.firebase?.auth?.currentUser);
+            console.log('Is Authenticated:', window.firebaseAuthService?.isAuthenticated());
+            console.log('================');
         }
         
         // Update form handlers
