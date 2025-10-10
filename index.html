@@ -1434,10 +1434,6 @@ Ready to export!`;
         // Initialize app
         document.addEventListener('DOMContentLoaded', function() {
             loadData();
-            // Wait for Firebase to be ready before checking authentication
-            setTimeout(() => {
-                checkAuthentication();
-            }, 2000);
             
             // Add a flag to prevent redirect loops
             if (sessionStorage.getItem('authChecked')) {
@@ -1445,6 +1441,9 @@ Ready to export!`;
                 return;
             }
             sessionStorage.setItem('authChecked', 'true');
+            
+            // Wait for Firebase to be ready before checking authentication
+            waitForFirebaseAndCheckAuth();
             
             // Add threshold slider functionality
             const thresholdSlider = document.getElementById('budgetThreshold');
@@ -3217,14 +3216,56 @@ Ready to export!`;
             }
         }
         
+        // Wait for Firebase to be ready and check authentication
+        function waitForFirebaseAndCheckAuth() {
+            console.log('Waiting for Firebase to be ready...');
+            
+            // Check if Firebase is ready
+            if (window.firebase && window.firebase.auth) {
+                console.log('Firebase is ready, checking authentication...');
+                checkAuthentication();
+            } else {
+                console.log('Firebase not ready yet, retrying in 500ms...');
+                setTimeout(waitForFirebaseAndCheckAuth, 500);
+            }
+        }
+        
         // Authentication functions
         function checkAuthentication() {
-            console.log('Checking authentication...');
+            console.log('=== CHECKING AUTHENTICATION ===');
+            console.log('Firebase Auth Service available:', !!window.firebaseAuthService);
+            console.log('Firebase available:', !!window.firebase);
+            console.log('Firebase auth available:', !!(window.firebase && window.firebase.auth));
             
             // Check Firebase authentication first
             if (window.firebaseAuthService && window.firebaseAuthService.isAuthenticated()) {
-                console.log('Firebase user authenticated');
+                console.log('✅ Firebase user authenticated');
                 const user = window.firebaseAuthService.getCurrentUser();
+                console.log('Current user:', user);
+                
+                document.getElementById('userProfile').style.display = 'flex';
+                document.getElementById('authRequired').style.display = 'none';
+                
+                // Update user avatar
+                const avatar = document.getElementById('userAvatar');
+                avatar.textContent = user.email.charAt(0).toUpperCase();
+                
+                // Set current user for data service
+                if (window.firebaseDataService) {
+                    window.firebaseDataService.setUser(user);
+                }
+                
+                // Load user data from Firebase
+                loadUserDataFromFirebase();
+                return;
+            }
+            
+            // Check Firebase auth directly if service not available
+            if (window.firebase && window.firebase.auth && window.firebase.auth.currentUser) {
+                console.log('✅ Firebase auth direct check - user authenticated');
+                const user = window.firebase.auth.currentUser;
+                console.log('Current user from Firebase:', user);
+                
                 document.getElementById('userProfile').style.display = 'flex';
                 document.getElementById('authRequired').style.display = 'none';
                 
@@ -3244,7 +3285,7 @@ Ready to export!`;
             
             // Fallback to localStorage authentication
             if (typeof authManager !== 'undefined' && authManager.isAuthenticated) {
-                console.log('LocalStorage user authenticated');
+                console.log('✅ LocalStorage user authenticated');
                 // User is authenticated
                 document.getElementById('userProfile').style.display = 'flex';
                 document.getElementById('authRequired').style.display = 'none';
@@ -3261,7 +3302,7 @@ Ready to export!`;
                     userManager.migrateLocalDataToUser();
                 }
             } else {
-                console.log('No user authenticated - showing auth required');
+                console.log('❌ No user authenticated - showing auth required');
                 // User not authenticated
                 document.getElementById('userProfile').style.display = 'none';
                 document.getElementById('authRequired').style.display = 'block';
