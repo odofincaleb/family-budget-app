@@ -3223,7 +3223,10 @@ Ready to export!`;
             // Check if Firebase is ready
             if (window.firebase && window.firebase.auth) {
                 console.log('Firebase is ready, checking authentication...');
-                checkAuthentication();
+                // Wait a bit more for auth state to be determined
+                setTimeout(() => {
+                    checkAuthentication();
+                }, 1000);
             } else {
                 console.log('Firebase not ready yet, retrying in 500ms...');
                 setTimeout(waitForFirebaseAndCheckAuth, 500);
@@ -3236,6 +3239,15 @@ Ready to export!`;
             console.log('Firebase Auth Service available:', !!window.firebaseAuthService);
             console.log('Firebase available:', !!window.firebase);
             console.log('Firebase auth available:', !!(window.firebase && window.firebase.auth));
+            
+            // TEMPORARY: Check for bypass parameter
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('bypass') === 'true') {
+                console.log('🚨 BYPASSING AUTHENTICATION FOR TESTING');
+                document.getElementById('userProfile').style.display = 'flex';
+                document.getElementById('authRequired').style.display = 'none';
+                return;
+            }
             
             // Check Firebase authentication first
             if (window.firebaseAuthService && window.firebaseAuthService.isAuthenticated()) {
@@ -3302,7 +3314,17 @@ Ready to export!`;
                     userManager.migrateLocalDataToUser();
                 }
             } else {
-                console.log('❌ No user authenticated - showing auth required');
+                console.log('❌ No user authenticated - checking if Firebase is still loading...');
+                
+                // Check if Firebase is still loading
+                if (!window.firebase || !window.firebase.auth) {
+                    console.log('Firebase still loading, waiting...');
+                    setTimeout(() => {
+                        checkAuthentication();
+                    }, 2000);
+                    return;
+                }
+                
                 // User not authenticated
                 document.getElementById('userProfile').style.display = 'none';
                 document.getElementById('authRequired').style.display = 'block';
