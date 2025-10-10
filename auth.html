@@ -306,8 +306,11 @@
             <button onclick="window.location.replace('index.html')" style="background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin-right: 10px;">
                 Go to Main App (Manual)
             </button>
-            <button onclick="testAuth()" style="background: #28a745; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">
+            <button onclick="testAuth()" style="background: #28a745; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin-right: 10px;">
                 Test Auth State
+            </button>
+            <button onclick="forceRedirect()" style="background: #dc3545; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">
+                Force Redirect Now
             </button>
         </div>
     </div>
@@ -417,6 +420,12 @@
             console.log('Current User:', window.firebase?.auth?.currentUser);
             console.log('Is Authenticated:', window.firebaseAuthService?.isAuthenticated());
             console.log('================');
+        }
+        
+        function forceRedirect() {
+            console.log('=== FORCE REDIRECT ===');
+            console.log('Attempting to redirect to index.html...');
+            window.location.replace('index.html');
         }
         
         // Update form handlers
